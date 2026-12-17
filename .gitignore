@@ -1,0 +1,32 @@
+# 환경변수 및 API 키
+.env
+*.env
+
+# SQLite DB 및 백업·임시 파일
+*.db
+*.db-wal
+*.db-shm
+*.db.tmp
+unmatched_ko_backup.json
+*_tag_mapping_report.json
+*_mediopassive_lsj_log.json
+tag_mapping.csv
+
+# 거대 원본 코퍼스·덤프·아카이브
+*.jsonl
+*.jsonl.gz
+*.xml
+*.zip
+*.tar.gz
+*.tgz
+
+# 기타 파일
+*.rtf
+Deprecated/
+DiorisisCorpus1.51/
+The_Diorisis_Ancient_Greek_Corpus_as_of_20180503/
+
+# 파이썬 캐시 및 macOS 메타데이터
+__pycache__/
+*.py[cod]
+.DS_Store

@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>데이터 출처 및 처리 기준 · Hellenikon Lexikon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3ede0;
+      --surface: #faf6ec;
+      --surface-soft: #efe8d8;
+      --border: #d5cab4;
+      --text: #252019;
+      --text-muted: #625849;
+      --accent: #204468;
+      --accent-mid: #3d6285;
+      --accent-light: #7a4938;
+      --accent-soft: #e6ecf0;
+      --greek-font: "Gentium Plus", "New Athena Unicode", "Noto Serif", "Palatino Linotype", Georgia, serif;
+      --ui-font: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ui-font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 3.5rem;
+    }
+
+    header {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 1.15rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-home {
+      display: inline-block;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-home:hover h1 {
+      color: var(--accent);
+    }
+
+    header h1 {
+      margin: 0;
+      font-family: "Noto Serif", Georgia, "Times New Roman", serif;
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      transition: color 0.14s ease;
+    }
+
+    header .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      font-family: "Noto Serif", "Noto Sans KR", Georgia, serif;
+    }
+
+    .sources {
+      margin-top: 0.9rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .source-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.45rem;
+    }
+
+    .source-label {
+      font-weight: 600;
+      color: var(--text);
+      min-width: 128px;
+    }
+
+    .source-val {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .sources a {
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .sources a:hover {
+      text-decoration: underline;
+    }
+
+    .doc-heading {
+      margin-bottom: 1.85rem;
+      line-height: 1.65;
+    }
+
+    .doc-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .doc-desc {
+      margin: 0.35rem 0 0;
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+
+    section {
+      margin-bottom: 1.5rem;
+      line-height: 1.65;
+    }
+
+    h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 1.05em;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    /* 가로 5열 배치 (LSJ · Kaikki · Diorisis · Morpheus API · Korean Gloss) */
+    .db-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    /*
+     * 3단 계단식 브래킷(1~3행) → 동일 높이 알약 라벨(4행) → 아래 3개 박스 상단까지 직결
+     */
+    .pipeline-bridge {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: 22px 22px 22px auto;
+      column-gap: 0.85rem;
+      row-gap: 0;
+      margin-top: 0.65rem;
+    }
+
+    /* 1단 가로 브래킷 (1~2열) */
+    .bridge-bar--1 {
+      grid-column: 1 / 3;
+      grid-row: 1;
+      height: 11px;
+      border-left: 3px solid var(--accent);
+      border-right: 3px solid var(--accent);
+      border-bottom: 3.5px solid var(--accent);
+      border-radius: 0 0 7px 7px;
+      background: linear-gradient(to bottom, transparent 35%, rgba(32, 68, 104, 0.05));
+    }
+
+    /* 2단 가로 브래킷 (2~4열) */
+    .bridge-bar--2 {
+      grid-column: 2 / 5;
+      grid-row: 2;
+      height: 11px;
+      border-left: 3px solid var(--accent-mid);
+      border-right: 3px solid var(--accent-mid);
+      border-bottom: 3.5px solid var(--accent-mid);
+      border-radius: 0 0 7px 7px;
+      background: linear-gradient(to bottom, transparent 35%, rgba(61, 98, 133, 0.05));
+    }
+
+    /* 3단 가로 브래킷 (5열) */
+    .bridge-bar--3 {
+      grid-column: 5 / 6;
+      grid-row: 3;
+      height: 11px;
+      border-left: 3px solid var(--accent-light);
+      border-right: 3px solid var(--accent-light);
+      border-bottom: 3.5px solid var(--accent-light);
+      border-radius: 0 0 7px 7px;
+      background: linear-gradient(to bottom, transparent 35%, rgba(122, 73, 56, 0.05));
+    }
+
+    /* 각 브래킷 바닥에서 알약(Row 4)까지 내려오는 세로선 */
+    .bridge-stem {
+      position: relative;
+      pointer-events: none;
+    }
+
+    .bridge-stem::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 10px;
+      bottom: 0;
+      width: 3px;
+      background: var(--stem-color, var(--accent));
+    }
+
+    .bridge-stem--1 {
+      grid-column: 1 / 3;
+      grid-row: 1 / 4;
+      --stem-color: var(--accent);
+    }
+
+    .bridge-stem--2 {
+      grid-column: 3 / 5;
+      grid-row: 2 / 4;
+      --stem-color: var(--accent-mid);
+    }
+
+    .bridge-stem--3 {
+      grid-column: 5 / 6;
+      grid-row: 3 / 4;
+      --stem-color: var(--accent-light);
+    }
+
+    /* 동일 높이(Row 4) 알약 라벨 + 아래 박스까지 잇는 하단 세로선 */
+    .bridge-label-cell {
+      grid-row: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .bridge-label-cell--1 {
+      grid-column: 1 / 3;
+      --tier-color: var(--accent);
+    }
+
+    .bridge-label-cell--2 {
+      grid-column: 3 / 5;
+      --tier-color: var(--accent-mid);
+    }
+
+    .bridge-label-cell--3 {
+      grid-column: 5 / 6;
+      --tier-color: var(--accent-light);
+    }
+
+    .bridge-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--tier-color, var(--accent));
+      color: var(--tier-color, var(--accent));
+      font-size: 0.73rem;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      box-shadow: 0 1px 2px rgba(37, 32, 25, 0.06);
+      white-space: nowrap;
+    }
+
+    .bridge-down-stem {
+      width: 3px;
+      height: 18px;
+      background: var(--tier-color, var(--accent));
+    }
+
+    /* 하단 3개 카드: 상단 5열 트랙과 비례 정렬 (1~2열 폭 / 3~4열 폭 / 5열 폭) */
+    .rule-grid {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.85rem;
+      align-items: start;
+    }
+
+    .rule-item--1 {
+      grid-column: 1 / 3;
+      border-top: 3.5px solid var(--accent);
+      border-left: 1px solid var(--border);
+    }
+
+    .rule-item--2 {
+      grid-column: 3 / 5;
+      border-top: 3.5px solid var(--accent-mid);
+      border-left: 1px solid var(--border);
+    }
+
+    .rule-item--3 {
+      grid-column: 5 / 6;
+      border-top: 3.5px solid var(--accent-light);
+      border-left: 1px solid var(--border);
+    }
+
+    @media (max-width: 1280px) {
+      .db-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .pipeline-bridge {
+        display: none;
+      }
+
+      .rule-grid {
+        margin-top: 1.25rem;
+        grid-template-columns: 1fr;
+      }
+
+      .rule-item--1,
+      .rule-item--2,
+      .rule-item--3 {
+        grid-column: auto;
+        border-top: 1px solid var(--border);
+        border-left: 3.5px solid var(--accent);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .db-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .db-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.05rem;
+      box-shadow: 0 1px 3px rgba(37, 32, 25, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #b8c7d4;
+      padding: 0.1rem 0.48rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .version-note {
+      margin: 0;
+      font-size: 0.81rem;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid #ded4c0;
+      border-radius: 7px;
+      padding: 0.48rem 0.62rem;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 1.08rem;
+      display: grid;
+      gap: 0.34rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      overflow-wrap: break-word;
+    }
+
+    .grc {
+      font-family: var(--greek-font);
+      font-size: 0.98em;
+      color: var(--text);
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .rule-item {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.95rem 1.05rem;
+      box-shadow: 0 1px 3px rgba(37, 32, 25, 0.06);
+      min-width: 0;
+    }
+
+    .rule-item > strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+      line-height: 1.4;
+    }
+
+    .rule-item > span {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.62;
+    }
+
+    /* 중간·수동태 227개 · 능동태 24개 배치 */
+    .voice-audit-group {
+      margin-top: 0.75rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+      align-items: start;
+    }
+
+    details.voice-details {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    details.voice-details > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      user-select: none;
+    }
+
+    details.voice-details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.voice-details > summary:hover {
+      background: var(--accent-soft);
+    }
+
+    .summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .summary-arrow {
+      font-size: 0.7rem;
+      transition: transform 0.15s ease;
+    }
+
+    details.voice-details[open] .summary-arrow {
+      transform: rotate(90deg);
+    }
+
+    .voice-panel-body {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0.65rem 0.75rem 0.75rem;
+    }
+
+    .voice-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .voice-filter-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 0.3rem;
+      max-width: 100%;
+    }
+
+    .voice-filter-input {
+      width: 210px;
+      max-width: 100%;
+      padding: 0.32rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--greek-font);
+      font-size: 0.86rem;
+      color: var(--text);
+      background: var(--surface-soft);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .voice-filter-input::placeholder {
+      font-family: var(--ui-font);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .voice-filter-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .voice-greek-btn {
+      flex-shrink: 0;
+      padding: 0 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: "Noto Serif", Georgia, serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      user-select: none;
+    }
+
+    .voice-greek-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .voice-greek-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #faf6ec;
+    }
+
+    .voice-count-status {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    /* 1줄 1항목 (긴 표제어도 잘리지 않도록 1열 배치) */
+    .voice-scroll-box {
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.38rem;
+    }
+
+    .voice-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.38rem 0.65rem;
+      border: 1px solid #ded4c0;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      font-family: var(--greek-font);
+      font-size: 0.94rem;
+      line-height: 1.35;
+    }
+
+    .voice-pair.is-hidden {
+      display: none;
+    }
+
+    .voice-side {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.38rem;
+      min-width: 0;
+    }
+
+    .voice-mp {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .voice-act {
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .voice-arrow {
+      font-family: var(--ui-font);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .voice-src-pill {
+      font-family: var(--ui-font);
+      font-size: 0.67rem;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 0.08rem 0.42rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .voice-src-pill--wikt {
+      color: #554c3f;
+      background: #ebe4d4;
+      border: 1px solid #d2c7b1;
+    }
+
+    .voice-src-pill--lsj {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #b8c7d4;
+    }
+
+    .voice-src-pill--dio {
+      color: #2c5238;
+      background: #e3ece5;
+      border: 1px solid #b6ccb9;
+    }
+
+    .voice-src-pill--morph {
+      color: #7a4938;
+      background: #f2e5de;
+      border: 1px solid #d9bfb2;
+    }
+
+    .tag-filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0.32rem;
+      max-width: 100%;
+    }
+
+    .tag-filter-input {
+      width: 220px;
+      max-width: 100%;
+      padding: 0.32rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--ui-font);
+      font-size: 0.8rem;
+      color: var(--text);
+      background: var(--surface-soft);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .tag-filter-input::placeholder {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .tag-filter-input:focus,
+    .tag-cat-select:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .tag-cat-select {
+      padding: 0.3rem 0.48rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: var(--ui-font);
+      font-size: 0.77rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .tag-scroll-box {
+      max-height: 310px;
+    }
+
+    .tag-map-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid #ded4c0;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      line-height: 1.4;
+    }
+
+    .tag-map-item.is-hidden {
+      display: none;
+    }
+
+    .tag-map-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .tag-cat-pill {
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #b8c7d4;
+      padding: 0.06rem 0.42rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tag-ui-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tag-canon-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: rgba(250, 246, 236, 0.85);
+      border: 1px solid #d5cab4;
+      padding: 0.02rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    .tag-map-sources {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+
+    .tag-src-chip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem;
+    }
+
+    .tag-src-chip code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: #3d352a;
+      word-break: break-word;
+    }
+
+    .tag-map-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .tag-noise-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.35rem 0.75rem;
+      padding: 0.36rem 0.62rem;
+      border: 1px solid #ded4c0;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      font-size: 0.78rem;
+    }
+
+    .tag-noise-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #7a3b2e;
+      background: #f5e6e0;
+      border: 1px solid #dcbab0;
+      padding: 0.05rem 0.4rem;
+      border-radius: 4px;
+    }
+
+    .tag-noise-reason {
+      color: var(--text-muted);
+      flex: 1;
+      min-width: 180px;
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem 1.5rem;
+    }
+
+    .footer-left,
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.45rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 720px) {
+      .wrap { padding: 0.55rem 0.95rem 2.5rem; }
+      header { padding-bottom: 0.85rem; margin-bottom: 1.1rem; }
+      header h1 { font-size: 1.24rem; line-height: 1.2; }
+      header .subtitle { margin-top: 0.08rem; font-size: 0.78rem; }
+      .source-label { min-width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="header-top">
+        <div class="brand-home" id="brandHome" role="button" tabindex="0" title="홈으로 돌아가기">
+          <h1>Ancient Greek Lexicon</h1>
+          <p class="subtitle">Hellenikon Lexikon · Ἑλληνικὸν Λεξικόν</p>
+        </div>
+      </div>
+
+      <div class="sources">
+        <div class="source-row">
+          <span class="source-label">Lexicon Data</span>
+          <span class="source-val" id="manifestInfo"><a href="https://github.com/PerseusDL/lexica" target="_blank" rel="noopener noreferrer">Perseus LSJ</a> · <a href="https://kaikki.org/dictionary/Ancient%20Greek/" target="_blank" rel="noopener noreferrer">Wiktionary(Kaikki)</a> · <a href="https://figshare.com/search?q=The+Diorisis+Ancient+Greek+Corpus+" target="_blank" rel="noopener noreferrer">Diorisis Corpus</a></span>
+        </div>
+        <div class="source-row">
+          <span class="source-label">Data Processing</span>
+          <span class="source-val"><a href="how.html">데이터 출처 및 처리 기준</a> · <a href="https://anastrophe.uchicago.edu/morpheus?word=%CE%9C%CE%BF%CF%81%CF%86%CE%B5%CF%8D%CF%82" target="_blank" rel="noopener noreferrer">Morpheus Parser</a></span>
+        </div>
+        <div class="source-row">
+          <span class="source-label">This Repository</span>
+          <span class="source-val"><a href="https://classicaholic.synology.me/Lexicon/" target="_blank" rel="noopener noreferrer">https://classicaholic.synology.me/Lexicon/</a> · <a href="https://github.com/classicaholic/Hellenikon-Lexikon/" target="_blank" rel="noopener noreferrer">https://github.com/classicaholic/Hellenikon-Lexikon/</a></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="doc-heading">
+      <h2 class="doc-title" style="margin: 0;">데이터 출처 및 처리 기준</h2>
+      <p class="doc-desc">Dictionary DB 출처·기준 시점 및 표제어·굴절형·한국어 뜻풀이 통합 원칙</p>
+    </div>
+
+    <section>
+      <div class="db-grid">
+        <article class="card">
+          <div class="card-head">
+            <h3 class="card-title">Perseus LSJ Lexica Master</h3>
+            <span class="badge">TEI XML · 2026-10-26</span>
+          </div>
+          <p class="version-note">
+            Liddell–Scott–Jones이 편찬한 고대 헬라어 연구의 표준 사전
+          </p>
+          <ul>
+            <li>19세기 독일 고전학자 프란츠 파소(Franz Passow)의 《헬라어-독일어 소사전》을 바탕으로 Liddell과 Scott이 편찬 (1843년 옥스퍼드대학교 출판부 출판)</li>
+            <li>개정을 거듭하여 1940년에 Jones가 제9판 증보판 개정 (약칭 LSJ)</li>
+            <li>소사전(Little Liddell), 축약본(Middle Liddell)이 아닌 완역증보판(Big Liddell) 사전 원문 사용</li>
+            <li>계층적 의미 구조에 따른 뜻풀이 및 관용 표현, 고전 용례와 인용 문헌 약호 수록</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3 class="card-title">Kaikki Ancient Greek Arch.</h3>
+            <span class="badge">JSONL · 2026-10-30</span>
+          </div>
+          <p class="version-note">
+            Kaikki의 Digital Archive가 덤프한 Ancient Greek Wiktionary
+          </p>
+          <ul>
+            <li>타투 윌로넨(Tatu Ylönen)의 오픈소스 프로젝트 'Kaikki'는 핀란드어로 'all', 'everything'를 뜻함</li>
+            <li>문법 규칙에 따른 표준 변화표(명사 격변화표·동사 활용표) 제공</li>
+            <li>동사 표제어를 능동태와 중간·수동태로 분리하여 수록</li>
+            <li>의미 풀이와 어원(etymology) 정보 제공</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3 class="card-title">The Diorisis Corpus</h3>
+            <span class="badge">Corpus Archive · v1.51</span>
+          </div>
+          <p class="version-note">
+            호메로스 ~ 서기 5세기 초 문헌 822편(약 1,000만 어절)의 주석 코퍼스
+          </p>
+          <ul>
+            <li>고전문헌 본문에 실제로 출현한(attested) 어형과 형태소 분석 정보 수록</li>
+            <li>사전 굴절표에 빠지기 쉬운 불규칙 어형·방언형·접두사 결합 동사의 실사용 용례 보강</li>
+            <li>코퍼스 출현 빈도를 바탕으로 표제어 표시 우선순위 정렬에 활용</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3 class="card-title">Perseus Morpheus Parser</h3>
+            <span class="badge">API · Release v1.0.4</span>
+          </div>
+          <p class="version-note">
+            Static DB(Wiktionary + Diorisis)에 등재되지 않은 굴절형 실시간 분석
+          </p>
+          <ul>
+            <li>사전 DB에 수록되지 않은 활용형 검색 시 Morpheus Parser로 표제어와 문법 태그, 방언/용법·어간/곡용 태그를 추출</li>
+            <li>검색어 조회 실패 시 악센트·기식을 보정한 검색어 후보군으로 재검색하여 검색 성공률을 높임</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3 class="card-title">Korean Gloss</h3>
+            <span class="badge">AI Studio · Gemini Flash 3.5</span>
+          </div>
+          <p class="version-note">
+            Google AI Studio 모델링 기반 한국어 뜻풀이 생성
+          </p>
+          <ul>
+            <li>LSJ·Wiktionary의 영어 뜻풀이와 품사·태·용례 맥락을 함께 고려하여 한국어 뜻풀이 생성</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- 3단 가로 브래킷 → 동일 높이 알약(①·②·③) → 아래 상자 상단으로 직결 -->
+      <div class="pipeline-bridge" aria-hidden="true">
+        <div class="bridge-bar--1"></div>
+        <div class="bridge-stem bridge-stem--1"></div>
+
+        <div class="bridge-bar--2"></div>
+        <div class="bridge-stem bridge-stem--2"></div>
+
+        <div class="bridge-bar--3"></div>
+        <div class="bridge-stem bridge-stem--3"></div>
+
+        <div class="bridge-label-cell bridge-label-cell--1">
+          <span class="bridge-pill">① LSJ + Kaikki → 표제어·뜻풀이 통합</span>
+          <div class="bridge-down-stem"></div>
+        </div>
+
+        <div class="bridge-label-cell bridge-label-cell--2">
+          <span class="bridge-pill">② Kaikki + Diorisis + Morpheus → 굴절형·품사·태 통합</span>
+          <div class="bridge-down-stem"></div>
+        </div>
+
+        <div class="bridge-label-cell bridge-label-cell--3">
+          <span class="bridge-pill">③ Google AI Studio → 한국어 뜻풀이 보강</span>
+          <div class="bridge-down-stem"></div>
+        </div>
+      </div>
+
+      <ul class="rule-grid">
+        <li class="rule-item rule-item--1">
+          <strong>표제어와 품사·동형이의어 및 태(voice) 차이 반영</strong>
+          <span>
+            표제어 기준이 서로 다른 Wiktionary(Kaikki)와 LSJ를 일관된 기준으로 통합했습니다. <strong>LSJ</strong>는 동사 표제어를 능동태(<span class="grc" lang="grc">-ω</span> / <span class="grc" lang="grc">-μι</span>) 중심으로 수록하고 중간·수동태의 의미를 구분하는 반면, <strong>Wiktionary(Kaikki)</strong>는 중간·수동태(<span class="grc" lang="grc">-μαι</span>)를 별도 표제어로 수록합니다. 표제어 기준이 상이한 DB를 통합하기 위해 Wiktionary(Kaikki)에만 별도로 존재하는 중간·수동태 표제어 263개에 대응하는 LSJ 능동태 표제어를 찾아, 그중 236개는 LSJ의 능동태 표제어 하위의 중간·수동태 분기 항목을 추출하여 연결하고, 분기 표시가 없는 27개는 대응하는 능동태 항목 전체를 연결했습니다.
+          </span>
+
+          <div class="voice-audit-group">
+            <details class="voice-details" id="mpBranchDetails">
+              <summary>
+                <span class="summary-left">
+                  <span class="summary-arrow">▶</span>
+                  <span>중간·수동태 분기 추출 연결 목록 (236개)</span>
+                </span>
+              </summary>
+              <div class="voice-panel-body">
+                <div class="voice-toolbar">
+                  <div class="voice-filter-wrap">
+                    <input type="search" class="voice-filter-input" data-target="mpBranchBox" placeholder="표제어 필터 (예: dialegomai, διαλέγομαι)">
+                    <button type="button" class="voice-greek-btn active" aria-pressed="true" title="Beta Code → 그리스어 자동 치환 (클릭하여 영문 입력으로 전환)">αβγ</button>
+                  </div>
+                  <span class="voice-count-status" id="mpBranchCount">236개 항목</span>
+                </div>
+                <div class="voice-scroll-box" id="mpBranchBox" lang="grc"></div>
+              </div>
+            </details>
+
+            <details class="voice-details" id="activeCopyDetails">
+              <summary>
+                <span class="summary-left">
+                  <span class="summary-arrow">▶</span>
+                  <span>능동태 항목 전체 연결 목록 (27개)</span>
+                </span>
+              </summary>
+              <div class="voice-panel-body">
+                <div class="voice-toolbar">
+                  <div class="voice-filter-wrap">
+                    <input type="search" class="voice-filter-input" data-target="activeCopyBox" placeholder="표제어 필터 (예: epilanqanomai, ἐπιλανθάνομαι)">
+                    <button type="button" class="voice-greek-btn active" aria-pressed="true" title="Beta Code → 그리스어 자동 치환 (클릭하여 영문 입력으로 전환)">αβγ</button>
+                  </div>
+                  <span class="voice-count-status" id="activeCopyCount">27개 항목</span>
+                </div>
+                <div class="voice-scroll-box" id="activeCopyBox" lang="grc"></div>
+              </div>
+            </details>
+          </div>
+        </li>
+
+        <li class="rule-item rule-item--2">
+          <strong>사전 활용표·문헌 코퍼스·실시간 분석기의 3단계 상호 보완 연결</strong>
+          <span>
+            고대 헬라어의 방대한 굴절형을 포괄하기 위해 성격이 다른 세 가지 데이터를 병합했습니다. <strong>Wiktionary(Kaikki)</strong>는 문헌 출현 여부와 무관하게 문법 규칙을 따르는 표준 변화표를 제공하고, <strong>Diorisis Corpus</strong>는 호메로스부터 서기 5세기 초까지의 주요 고전 822편(약 1,000만 어절)의 문헌 본문에 등장한 어형을 제공합니다. 사전·코퍼스 수록 범위 밖의 변화형은 <strong>Perseus Morpheus Parser</strong>로 실시간 분석합니다. 출처별로 상이한 원시 문법 태그는 329개의 표준 표시 라벨로 단일화하여 툴팁 설명과 함께 제공하고, 내부 템플릿·오류 태그 15종은 빌드 단계에서 차단합니다.
+          </span>
+
+          <div class="voice-audit-group">
+            <details class="voice-details" id="tagMapDetails">
+              <summary>
+                <span class="summary-left">
+                  <span class="summary-arrow">▶</span>
+                  <span>출처별 문법 태그 통합 기준표 (329개)</span>
+                </span>
+              </summary>
+              <div class="voice-panel-body">
+                <div class="voice-toolbar">
+                  <div class="tag-filter-controls">
+                    <input type="search" class="tag-filter-input" id="tagMapFilter" placeholder="태그·한글·원시코드 검색 (예: aor, 비교급, os-on, 속격)">
+                    <select class="tag-cat-select" id="tagCatSelect" aria-label="문법 분류 필터">
+                      <option value="">전체 분류</option>
+                    <option value="품사·파생">품사·파생</option>
+                    <option value="격 (Case)">격 (Case)</option>
+                    <option value="인칭 (Person)">인칭 (Person)</option>
+                    <option value="수 (Number)">수 (Number)</option>
+                    <option value="성 (Gender)">성 (Gender)</option>
+                    <option value="시제·상 (Tense/Aspect)">시제·상 (Tense/Aspect)</option>
+                    <option value="태 (Voice)">태 (Voice)</option>
+                    <option value="법 (Mood)">법 (Mood)</option>
+                    <option value="등급 (Degree)">등급 (Degree)</option>
+                    <option value="곡용·축약">곡용·축약</option>
+                    <option value="용법·지배격">용법·지배격</option>
+                    <option value="음운·기식·운율">음운·기식·운율</option>
+                    <option value="방언·시대">방언·시대</option>
+                    <option value="명사·형용사 어미">명사·형용사 어미</option>
+                    <option value="동사 활용 유형">동사 활용 유형</option>
+                    </select>
+                  </div>
+                  <span class="voice-count-status" id="tagMapCount">329개 항목</span>
+                </div>
+                <div class="voice-scroll-box tag-scroll-box" id="tagMapBox"></div>
+              </div>
+            </details>
+
+            <details class="voice-details" id="tagNoiseDetails">
+              <summary>
+                <span class="summary-left">
+                  <span class="summary-arrow">▶</span>
+                  <span>제외(차단) 노이즈 태그 목록 (15개)</span>
+                </span>
+              </summary>
+              <div class="voice-panel-body">
+                <div class="voice-toolbar">
+                  <span class="voice-count-status">빌드 시 사전 카드 노출을 차단하는 내부 템플릿·오류 태그</span>
+                  <span class="voice-count-status" id="tagNoiseCount">15개 항목</span>
+                </div>
+                <div class="voice-scroll-box" id="tagNoiseBox"></div>
+              </div>
+            </details>
+          </div>
+        </li>
+
+        <li class="rule-item rule-item--3">
+          <strong>한국어 뜻풀이를 영어와 1:1 매칭</strong>
+          <span>영어 뜻풀이를 추출하여 한국어로 번역하여 제공하되, 영어·한국어 뜻풀이를 좌우에 배치하여 Google AI Studio의 한국어 번역의 타당성을 영어와 비교하여 검토할 수 있도록 했습니다.</span>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      <div class="footer-left">
+        <span><b>Related Sites :</b></span>
+        <a href="https://classicaholic.synology.me/" target="_blank" rel="noopener noreferrer">ALEXANDREIA</a>
+        <span>·</span>
+        <a href="https://classicaholic.synology.me/Homer/" target="_blank" rel="noopener noreferrer">Homer’s Epics</a>
+        <span>·</span>
+        <a href="https://classicaholic.synology.me/Plato/" target="_blank" rel="noopener noreferrer">Plato’s Dialogues</a>
+      </div>
+      <div class="footer-links">
+        <span>ALEXANDREIA Press</span>
+        <span>·</span>
+        <span>Est. 2022</span>
+        <span>·</span>
+        <a href="mailto:alexandreia.press@gmail.com">alexandreia.press@gmail.com</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const brandHome = document.getElementById("brandHome");
+      function goHome() {
+        window.location.href = "index.html";
+      }
+      brandHome.addEventListener("click", goHome);
+      brandHome.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          goHome();
+        }
+      });
+
+      (async function loadManifestSummary() {
+        const infoEl = document.getElementById("manifestInfo");
+        if (!infoEl || window.location.protocol === "file:") return;
+        const baseLinks =
+          `<a href="https://github.com/PerseusDL/lexica" target="_blank" rel="noopener noreferrer">Perseus LSJ</a> · ` +
+          `<a href="https://kaikki.org/dictionary/Ancient%20Greek/" target="_blank" rel="noopener noreferrer">Wiktionary(Kaikki)</a> · ` +
+          `<a href="https://figshare.com/search?q=The+Diorisis+Ancient+Greek+Corpus+" target="_blank" rel="noopener noreferrer">Diorisis Corpus</a>`;
+        try {
+          const res = await fetch("data/manifest.json");
+          if (res.ok) {
+            const m = await res.json();
+            const ver = (m.updated_at || m.build_hash || "").slice(0, 10);
+            if (typeof m.entries === "number" && typeof m.forms === "number") {
+              infoEl.innerHTML = `${baseLinks} · 표제어 ${m.entries.toLocaleString()}개 · 굴절형 ${m.forms.toLocaleString()}개${ver ? ` (${ver})` : ""}`;
+            }
+          }
+        } catch (_) {}
+      })();
+
+      const GREEK_LETTER_RE = /[\u0370-\u03FF\u1F00-\u1FFF]/;
+      const BETA_LETTER_MAP = {
+        a: "α", b: "β", c: "ξ", d: "δ", e: "ε", f: "φ", g: "γ", h: "η",
+        i: "ι", j: "ς", k: "κ", l: "λ", m: "μ", n: "ν", o: "ο", p: "π",
+        q: "θ", r: "ρ", s: "σ", t: "τ", u: "υ", v: "ϝ", w: "ω", x: "χ",
+        y: "ψ", z: "ζ",
+        A: "Α", B: "Β", C: "Ξ", D: "Δ", E: "Ε", F: "Φ", G: "Γ", H: "Η",
+        I: "Ι", J: "Σ", K: "Κ", L: "Λ", M: "Μ", N: "Ν", O: "Ο", P: "Π",
+        Q: "Θ", R: "Ρ", S: "Σ", T: "Τ", U: "Υ", V: "Ϝ", W: "Ω", X: "Χ",
+        Y: "Ψ", Z: "Ζ"
+      };
+      const BETA_DIACRITIC_MAP = {
+        ")": "\u0313",
+        "(": "\u0314",
+        "/": "\u0301",
+        "\\": "\u0300",
+        "=": "\u0342",
+        "+": "\u0308",
+        "|": "\u0345"
+      };
+      const GREEK_VOWEL_BASES = new Set(["α", "ε", "η", "ι", "ο", "υ", "ω", "Α", "Ε", "Η", "Ι", "Ο", "Υ", "Ω"]);
+      const IOTA_SUB_BASES = new Set(["α", "η", "ω", "Α", "Η", "Ω"]);
+      const COMBINING_ORDER = {
+        "\u0313": 1, "\u0314": 1, "\u0308": 1,
+        "\u0301": 2, "\u0300": 2, "\u0342": 2,
+        "\u0345": 3
+      };
+
+      function tryCombineGreekDiacritic(prevChar, mark) {
+        if (!prevChar) return null;
+        const nfd = prevChar.normalize("NFD");
+        const base = nfd[0];
+        if (mark === "\u0345" && !IOTA_SUB_BASES.has(base)) return null;
+        if ((mark === "\u0313" || mark === "\u0314") && !(GREEK_VOWEL_BASES.has(base) || base === "ρ" || base === "Ρ")) {
+          return null;
+        }
+        if ((mark === "\u0301" || mark === "\u0300" || mark === "\u0342" || mark === "\u0308") && !GREEK_VOWEL_BASES.has(base)) {
+          return null;
+        }
+        const marks = Array.from(nfd.slice(1));
+        const rank = COMBINING_ORDER[mark] || 2;
+        const filtered = marks.filter((m) => (COMBINING_ORDER[m] || 2) !== rank);
+        filtered.push(mark);
+        filtered.sort((a, b) => (COMBINING_ORDER[a] || 2) - (COMBINING_ORDER[b] || 2));
+        return (base + filtered.join("")).normalize("NFC");
+      }
+
+      function convertBetaInputWithSelection(str, selStart, selEnd) {
+        const outChars = [];
+        let newStart = selStart;
+        let newEnd = selEnd;
+
+        function recordPos(origIdx) {
+          if (origIdx === selStart) newStart = outChars.length;
+          if (origIdx === selEnd) newEnd = outChars.length;
+        }
+
+        for (let i = 0; i < str.length; i++) {
+          recordPos(i);
+          const ch = str[i];
+          const prevOut = outChars.length ? outChars[outChars.length - 1] : "";
+
+          if (Object.prototype.hasOwnProperty.call(BETA_LETTER_MAP, ch)) {
+            outChars.push(BETA_LETTER_MAP[ch]);
+            continue;
+          }
+
+          if (Object.prototype.hasOwnProperty.call(BETA_DIACRITIC_MAP, ch) && outChars.length > 0) {
+            const combined = tryCombineGreekDiacritic(prevOut, BETA_DIACRITIC_MAP[ch]);
+            if (combined !== null) {
+              outChars[outChars.length - 1] = combined;
+              continue;
+            }
+          }
+
+          outChars.push(ch);
+        }
+        recordPos(str.length);
+
+        for (let j = 0; j < outChars.length; j++) {
+          const cur = outChars[j];
+          if (cur !== "σ" && cur !== "ς") continue;
+          const prevIsGrk = j > 0 && GREEK_LETTER_RE.test(outChars[j - 1]);
+          const nextIsGrk = j + 1 < outChars.length && GREEK_LETTER_RE.test(outChars[j + 1]);
+          if (cur === "σ" && prevIsGrk && !nextIsGrk) {
+            outChars[j] = "ς";
+          } else if (cur === "ς" && nextIsGrk) {
+            outChars[j] = "σ";
+          }
+        }
+
+        return { text: outChars.join(""), start: newStart, end: newEnd };
+      }
+
+      const MP_BRANCH_PAIRS = [
+        ["ἀγάλλομαι", "ἀγάλλω"], ["αἰκίζομαι", "αἰκίζω"], ["ἀκαχίζομαι", "ἀκαχίζω"], ["ἀκροχειρίζομαι", "ἀκροχειρίζω"],
+        ["ἀναδέομαι", "ἀναδέω"], ["ἀναδιπλόομαι", "ἀναδιπλόω"], ["ἀνακυκλόομαι", "ἀνακυκλόω"], ["ἀναλίσκομαι", "ἀναλίσκω"],
+        ["ἀνασύρομαι", "ἀνασύρω"], ["ἀναχάζομαι", "ἀναχάζω"], ["ἀναψηφίζομαι", "ἀναψηφίζω"], ["ἀνέζομαι", "ἀνέζω"],
+        ["ἀνερεύγομαι", "ἀνερεύγω"], ["ἀνθυπόμνυμαι", "ἀνθυπόμνυμι"], ["ἀντεπιτειχίζομαι", "ἀντεπιτειχίζω"], ["ἀντιδιατίθεμαι", "ἀντιδιατίθημι"],
+        ["ἀντικολάζομαι", "ἀντικολάζω"], ["ἀντιφορτίζομαι", "ἀντιφορτίζω"], ["ἀπεράομαι", "ἀπεράω"], ["ἀποδέομαι", "ἀποδέω"],
+        ["ἀποζεύγνυμαι", "ἀποζεύγνυμι"], ["ἀποκυίσκομαι", "ἀποκυΐσκω"], ["ἀπολιθόομαι", "ἀπολιθόω"], ["ἀπολωβάομαι", "ἀπολωβάω"],
+        ["ἀπομαραίνομαι", "ἀπομαραίνω"], ["ἀπομύσσομαι", "ἀπομύσσω"], ["ἀπορφανίζομαι", "ἀπορφανίζω"], ["ἀποσκίδναμαι", "ἀποσκίδνημι"],
+        ["ἀποσκίμπτομαι", "ἀποσκίμπτω"], ["ἀποτίνυμαι", "ἀποτίνυμι"], ["ἀποτυπόομαι", "ἀποτυπόω"], ["ἀποτύπτομαι", "ἀποτύπτω"],
+        ["ἀποχράομαι", "ἀποχράω"], ["ἀσφαλίζομαι", "ἀσφαλίζω"], ["αὐδάομαι", "αὐδάω"], ["βιάζομαι", "βιάζω"],
+        ["γαυρόομαι", "γαυρόω"], ["δακνάζομαι", "δακνάζω"], ["διαβεβαιόομαι", "διαβεβαιόω"], ["διαβουλεύομαι", "διαβουλεύω"],
+        ["διαζεύγνυμαι", "διαζεύγνυμι"], ["διαλέγομαι", "διαλέγω"], ["διαναπαύομαι", "διαναπαύω"], ["διανίσταμαι", "διανίστημι"],
+        ["διανοέομαι", "διανοέω"], ["διαπίμπλαμαι", "διαπίμπλημι"], ["διαρραίνομαι", "διαρραίνω"], ["διασήπομαι", "διασήπω"],
+        ["διασκευωρέομαι", "διασκευωρέω"], ["διασκώπτομαι", "διασκώπτω"], ["διαψηφίζομαι", "διαψηφίζω"], ["διερείδομαι", "διερείδω"],
+        ["διοχετεύομαι", "διοχετεύω"], ["δυσθετέομαι", "δυσθετέω"], ["δωρέομαι", "δωρέω"], ["ἐγκατατίθεμαι", "ἐγκατατίθημι"],
+        ["εἱληθερέομαι", "εἱληθερέω"], ["εἶμαι", "εἰμί"], ["ἐκβαρβαρόομαι", "ἐκβαρβαρόω"], ["ἐκδιαιτάομαι", "ἐκδιαιτάω"],
+        ["ἐκθαμβέομαι", "ἐκθαμβέω"], ["ἐκθηριόομαι", "ἐκθηριόω"], ["ἐκκυβεύομαι", "ἐκκυβεύω"], ["ἐκμυθόομαι", "ἐκμυθόω"],
+        ["ἐκχώννυμαι", "ἐκχώννυμι"], ["ἐμβροντάομαι", "ἐμβροντάω"], ["ἐναγκυλίζομαι", "ἐναγκυλίζω"], ["ἐναποπνίγομαι", "ἐναποπνίγω"],
+        ["ἐνομόργνυμαι", "ἐνομόργνυμι"], ["ἐνσημαίνομαι", "ἐνσημαίνω"], ["ἐνστρατοπεδεύομαι", "ἐνστρατοπεδεύω"], ["ἐξανδραποδίζομαι", "ἐξανδραποδίζω"],
+        ["ἐξαφίσταμαι", "ἐξαφίστημι"], ["ἐξαφρίζομαι", "ἐξαφρίζω"], ["ἐξηλιάζομαι", "ἐξηλιάζω"], ["ἐξομηρεύομαι", "ἐξομηρεύω"],
+        ["ἐπαναιρέομαι", "ἐπαναιρέω"], ["ἐπαναπαύομαι", "ἐπαναπαύω"], ["ἐπαποδύομαι", "ἐπαποδύω"], ["ἐπαυγάζομαι", "ἐπαυγάζω"],
+        ["ἐπαυδάομαι", "ἐπαυδάω"], ["ἐπέχομαι", "ἐπέχω"], ["ἐπιγαυρόομαι", "ἐπιγαυρόω"], ["ἐπιδαψιλεύομαι", "ἐπιδαψιλεύω"],
+        ["ἐπιδιατίθεμαι", "ἐπιδιατίθημι"], ["ἐπιδιορθόομαι", "ἐπιδιορθόω"], ["ἐπικατάγομαι", "ἐπικατάγω"], ["ἐπικαταρρήγνυμαι", "ἐπικαταρρήγνυμι"],
+        ["ἐπικοινόομαι", "ἐπικοινόω"], ["ἐπιμαίνομαι", "ἐπιμαίνω"], ["ἐράομαι", "ἐράω"], ["ἐρυθαίνομαι", "ἐρυθαίνω"],
+        ["ἐρυθραίνομαι", "ἐρυθραίνω"], ["ἐρύομαι", "ἐρύω"], ["εὐχρηστέομαι", "εὐχρηστέω"], ["ἐφαιρέομαι", "ἐφαιρέω"],
+        ["ἵεμαι", "ἵημι"], ["ἱερατεύομαι", "ἱερατεύω"], ["ἰπόομαι", "ἰπόω"], ["καθοσιόομαι", "καθοσιόω"],
+        ["καλλιλογέομαι", "καλλιλογέω"], ["καταβιάζομαι", "καταβιάζω"], ["καταδαμάζομαι", "καταδαμάζω"], ["καταικίζομαι", "καταικίζω"],
+        ["κατακάρφομαι", "κατακάρφω"], ["κατανθρακόομαι", "κατανθρακόω"], ["κατανύσσομαι", "κατανύσσω"], ["καταφύομαι", "καταφύω"],
+        ["καταψάλλομαι", "καταψάλλω"], ["κατεπιορκέομαι", "κατεπιορκέω"], ["κατουλόομαι", "κατουλόω"], ["κηρόομαι", "κηρόω"],
+        ["κλαίομαι", "κλαίω"], ["κραταιόομαι", "κραταιόω"], ["κρατέομαι", "κρατέω"], ["λείπομαι", "λείπω"],
+        ["μαλακύνομαι", "μαλακύνω"], ["μέλδομαι", "μέλδω"], ["μετακλίνομαι", "μετακλίνω"], ["μεταρσιόομαι", "μεταρσιόω"],
+        ["μεταστέλλομαι", "μεταστέλλω"], ["μεταχειρίζομαι", "μεταχειρίζω"], ["μεταψηφίζομαι", "μεταψηφίζω"], ["μουσόομαι", "μουσόω"],
+        ["νεοσσοτροφέομαι", "νεοσσοτροφέω"], ["νοσφίζομαι", "νοσφίζω"], ["νωθρεύομαι", "νωθρεύω"], ["οικειόομαι", "οἰκειόω"],
+        ["οἰνίζομαι", "οἰνίζω"], ["ὀψοποιέομαι", "ὀψοποιέω"], ["παλλακεύομαι", "παλλακεύω"], ["παραδέομαι", "παραδέω"],
+        ["παρακαίομαι", "παρακαίω"], ["παρακατατίθεμαι", "παρακατατίθημι"], ["παραπρεσβεύομαι", "παραπρεσβεύω"], ["παραρτάομαι", "παραρτάω"],
+        ["παραφύομαι", "παραφύω"], ["παρεμμίγνυμαι", "παρεμμίγνυμι"], ["παρεπιδείκνυμαι", "παρεπιδείκνυμι"], ["παρισόομαι", "παρισόω"],
+        ["πατρονομέομαι", "πατρονομέω"], ["περιζώννυμαι", "περιζώννυμι"], ["περικλύζομαι", "περικλύζω"], ["περιστάζομαι", "περιστάζω"],
+        ["περιστενάζομαι", "περιστενάζω"], ["περιστοιχίζομαι", "περιστοιχίζω"], ["περιστρατοπεδεύομαι", "περιστρατοπεδεύω"], ["περιστρωφάομαι", "περιστρωφάω"],
+        ["περισυλάομαι", "περισυλάω"], ["περιτρέφομαι", "περιτρέφω"], ["περιφύομαι", "περιφύω"], ["πηλόομαι", "πηλόω"],
+        ["πηχύνομαι", "πηχύνω"], ["πίλναμαι", "πιλνάω"], ["πονέομαι", "πονέω"], ["προαπόλλυμαι", "προαπόλλυμι"],
+        ["προδιαλέγομαι", "προδιαλέγω"], ["προεκτίθεμαι", "προεκτίθημι"], ["προεπαγγέλλομαι", "προεπαγγέλλω"], ["προκατάρχομαι", "προκατάρχω"],
+        ["προλογίζομαι", "προλογίζω"], ["προπορεύομαι", "προπορεύω"], ["προσαναπαύομαι", "προσαναπαύω"], ["προσανατίθεμαι", "προσανατίθημι"],
+        ["προσανατρίβομαι", "προσανατρίβω"], ["προσαφαιρέομαι", "προσαφαιρέω"], ["προσβοάομαι", "προσβοάω"], ["προσδέομαι", "προσδέω"],
+        ["προσδιαιρέομαι", "προσδιαιρέω"], ["προσδικάζομαι", "προσδικάζω"], ["προσδιορθόομαι", "προσδιορθόω"], ["προσεπιλαμβάνομαι", "προσεπιλαμβάνω"],
+        ["προσεπιτάσσομαι", "προσεπιτάσσω"], ["προσζεύγνυμαι", "προσζεύγνυμι"], ["προσκληρόομαι", "προσκληρόω"], ["προσλέγομαι", "προσλέγω"],
+        ["προσοδεύομαι", "προσοδεύω"], ["προσορέγομαι", "προσορέγω"], ["προσορμίζομαι", "προσορμίζω"], ["προσταργανόομαι", "προσταργανόω"],
+        ["ῥέομαι", "ῥέω"], ["ῥυθμόομαι", "ῥυθμόω"], ["ῥυπόομαι", "ῥυπόω"], ["σκηρίπτομαι", "σκηρίπτω"],
+        ["σοφίζομαι", "σοφίζω"], ["σπλαγχνίζομαι", "σπλαγχνίζω"], ["σταθμάομαι", "σταθμάω"], ["στελεχόομαι", "στελεχόω"],
+        ["στρεύγομαι", "στρεύγω"], ["συγκαθοσιόομαι", "συγκαθοσιόω"], ["συγκατασκεδάννυμαι", "συγκατασκεδάννυμι"], ["συγχειμάζομαι", "συγχειμάζω"],
+        ["συμμετακοσμέομαι", "συμμετακοσμέω"], ["συμμεταφέρομαι", "συμμεταφέρω"], ["συμπαραπόλλυμαι", "συμπαραπόλλυμι"], ["συμποιμαίνομαι", "συμποιμαίνω"],
+        ["συναποφαίνομαι", "συναποφαίνω"], ["συναρμολογέομαι", "συναρμολογέω"], ["συνατιμάζομαι", "συνατιμάζω"], ["συνδιακομίζομαι", "συνδιακομίζω"],
+        ["συνδιαφθείρομαι", "συνδιαφθείρω"], ["συνεκλύομαι", "συνεκλύω"], ["συνεπιλαμβάνομαι", "συνεπιλαμβάνω"], ["συνέραμαι", "συνεράω"],
+        ["συνευνάζομαι", "συνευνάζω"], ["συσπειράομαι", "συσπειράω"], ["συσσημαίνομαι", "συσσημαίνω"], ["συστεφανόομαι", "συστεφανόω"],
+        ["συστρατεύομαι", "συστρατεύω"], ["σφετερίζομαι", "σφετερίζω"], ["σφοδρύνομαι", "σφοδρύνω"], ["τιθηνέομαι", "τιθηνέω"],
+        ["τριχόομαι", "τριχόω"], ["ὑγιάζομαι", "ὑγιάζω"], ["ὑπενδύομαι", "ὑπενδύω"], ["ὑπεξίσταμαι", "ὑπεξίστημι"],
+        ["ὑπεραιωρέομαι", "ὑπεραιωρέω"], ["ὑπερδιατείνομαι", "ὑπερδιατείνω"], ["ὑπερευφραίνομαι", "ὑπερευφραίνω"], ["ὑπερπερισσεύομαι", "ὑπερπερισσεύω"],
+        ["ὑποδέομαι", "ὑποδέω"], ["ὑποδύομαι", "ὑποδύω"], ["ὑποκατακλίνομαι", "ὑποκατακλίνω"], ["ὑποκηρύσσομαι", "ὑποκηρύσσω"],
+        ["ὑποκλίνομαι", "ὑποκλίνω"], ["ὑποκρίνομαι", "ὑποκρίνω"], ["ὑπόμνυμαι", "ὑπόμνυμι"], ["ὑποτιμάομαι", "ὑποτιμάω"],
+        ["ὑποτοπέομαι", "ὑποτοπέω"], ["ὑποτύφομαι", "ὑποτύφω"], ["φιλοποιέομαι", "φιλοποιέω"], ["φλογόομαι", "φλογόω"],
+        ["χάζομαι", "χάζω"], ["χειρόομαι", "χειρόω"], ["χολόομαι", "χολόω"], ["ὠθίζομαι", "ὠθίζω"]
+      ];
+
+      const ACTIVE_COPY_PAIRS = [
+        ["ἀνασταχύομαι", "ἀνασταχύω"], ["ἀνέρομαι", "ἀνερῶ"], ["ἀποστομίζομαι", "ἀποστομίζω"], ["ἀσάομαι", "ἀσάω"],
+        ["ἀσωτεύομαι", "ἀσωτεύω"], ["διακορεύομαι", "διακορεύω"], ["ἐκνέομαι", "ἐκνέω"], ["ἐνέπομαι", "ἐνέπω"],
+        ["ἐνίπτομαι", "ἐνίπτω"], ["ἐπιλανθάνομαι", "ἐπιλανθάνω"], ["ἐπιχράομαι", "ἐπιχράω"], ["κάθομαι", "κάθω"],
+        ["καίνυμαι", "καίνυμι"], ["καταμουσόομαι", "καταμουσόω"], ["κλυδωνίζομαι", "κλυδωνίζω"], ["μέδομαι", "μέδω"],
+        ["μελιτόομαι", "μελιτόω"], ["ὀΐομαι", "οἴω"], ["παρακαθιδρύομαι", "παρακαθιδρύω"], ["παρασιτέομαι", "παρασιτέω"],
+        ["πλοίζομαι", "πλοί̈ζω"], ["προερευνάομαι", "προερευνάω"], ["ῥοίζομαι", "ῥοί̈ζω"], ["συνοχέομαι", "συνοχέω"],
+        ["τελεογονέομαι", "τελεογονέω"], ["ὑποκύομαι", "ὑποκύω"], ["ὑπτιόομαι", "ὑπτιόω"]
+      ];
+
+      function normalizeKey(str) {
+        return str
+          .normalize("NFD")
+          .replace(/\p{Mn}/gu, "")
+          .normalize("NFC")
+          .toLowerCase()
+          .replace(/ς/g, "σ");
+      }
+
+      function renderVoiceGrid(containerId, pairs) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        const frag = document.createDocumentFragment();
+        for (const [mp, act] of pairs) {
+          const item = document.createElement("div");
+          item.className = "voice-pair";
+          item.dataset.search = `${normalizeKey(mp)} ${normalizeKey(act)}`;
+          item.innerHTML =
+            `<span class="voice-side"><span class="voice-mp">${mp}</span><span class="voice-src-pill voice-src-pill--wikt">Wikt</span></span>` +
+            `<span class="voice-arrow">←</span>` +
+            `<span class="voice-side"><span class="voice-act">${act}</span><span class="voice-src-pill voice-src-pill--lsj">LSJ</span></span>`;
+          frag.appendChild(item);
+        }
+        box.appendChild(frag);
+      }
+
+      renderVoiceGrid("mpBranchBox", MP_BRANCH_PAIRS);
+      renderVoiceGrid("activeCopyBox", ACTIVE_COPY_PAIRS);
+
+      document.querySelectorAll(".voice-filter-wrap").forEach((wrap) => {
+        const inp = wrap.querySelector(".voice-filter-input");
+        const modeBtn = wrap.querySelector(".voice-greek-btn");
+        if (!inp || !modeBtn) return;
+
+        let greekOn = true;
+        let composing = false;
+
+        function applyFilter() {
+          const targetId = inp.getAttribute("data-target");
+          const box = document.getElementById(targetId);
+          if (!box) return;
+          const q = normalizeKey(inp.value.trim());
+          const items = box.querySelectorAll(".voice-pair");
+          let visible = 0;
+          items.forEach((el) => {
+            const match = !q || el.dataset.search.includes(q);
+            el.classList.toggle("is-hidden", !match);
+            if (match) visible++;
+          });
+          const statusEl = wrap.parentElement?.querySelector(".voice-count-status");
+          if (statusEl) {
+            statusEl.textContent = q
+              ? `${visible} / ${items.length}개 표시`
+              : `${items.length}개 항목`;
+          }
+        }
+
+        function transformInputIfNeeded() {
+          if (!greekOn || composing) return;
+          const val = inp.value;
+          if (!val) return;
+          const s0 = typeof inp.selectionStart === "number" ? inp.selectionStart : val.length;
+          const e0 = typeof inp.selectionEnd === "number" ? inp.selectionEnd : val.length;
+          const conv = convertBetaInputWithSelection(val, s0, e0);
+          if (conv.text !== val) {
+            inp.value = conv.text;
+            try {
+              inp.setSelectionRange(conv.start, conv.end);
+            } catch (_) {}
+          }
+        }
+
+        inp.addEventListener("compositionstart", () => {
+          composing = true;
+        });
+
+        inp.addEventListener("compositionend", () => {
+          composing = false;
+          transformInputIfNeeded();
+          applyFilter();
+        });
+
+        inp.addEventListener("input", () => {
+          transformInputIfNeeded();
+          applyFilter();
+        });
+
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            inp.value = "";
+            applyFilter();
+          }
+        });
+
+        modeBtn.addEventListener("click", () => {
+          greekOn = !greekOn;
+          modeBtn.classList.toggle("active", greekOn);
+          modeBtn.setAttribute("aria-pressed", greekOn ? "true" : "false");
+          modeBtn.textContent = greekOn ? "αβγ" : "abc";
+          modeBtn.title = greekOn
+            ? "Beta Code → 그리스어 자동 치환 켜짐 (클릭하여 영문 입력으로 전환)"
+            : "영문/기본 입력 모드 (클릭하여 Beta Code 자동 치환 켜기)";
+          inp.focus();
+        });
+      });
+
+      const TAG_UNIFICATION_ROWS = [
+        ["품사·파생", "part. (불변화사)", "particle", [["Wikt", "particle"]], "particle (불변화사): 문장의 어조·논리적 연결·강조·한정 등의 뉘앙스를 더하는 짧은 불변화 품사"],
+        ["품사·파생", "adv. (부사)", "adverb", [["Wikt", "adverb"]], "adverb (부사): 동사·형용사·다른 부사 또는 문장 전체를 수식하며 곡용하지 않는 품사"],
+        ["품사·파생", "pron. (대명사)", "pronoun", [["Wikt", "pronoun"]], "pronoun (대명사): 명사를 대신하여 가리키며 인칭·지시·관계·의문·부정 등의 기능을 하는 품사"],
+        ["품사·파생", "pref. (접두사)", "prefix", [["Wikt", "prefix"]], "prefix (접두사): 어간 앞에 결합하여 방향·강조·부정 등의 뜻을 더하는 접사"],
+        ["품사·파생", "contr. (축약형)", "contraction", [["Wikt", "contraction"]], "contraction (축약형): 두 단어나 인접 모음이 결합·단축되어 표기된 형태"],
+        ["품사·파생", "morph. (형태소)", "morpheme", [["Wikt", "morpheme"]], "morpheme (형태소): 단어를 구성하는 접사·어근 등 최소 의미 단위"],
+        ["품사·파생", "deverb. (동사파생명사)", "noun-from-verb", [["Wikt", "noun-from-verb"]], "deverbal noun (동사파생명사): 동사 어간에서 파생된 명사"],
+        ["품사·파생", "letter (문자)", "letter", [["Wikt", "letter"]], "letter (알파벳 문자): 그리스 문자의 이름 또는 개별 글자"],
+        ["품사·파생", "abbr. (약어)", "abbreviation", [["Wikt", "abbreviation"]], "abbreviation (약어): 단어를 줄여 표기한 축약형"],
+        ["품사·파생", "dim. (지소사)", "diminutive", [["Wikt", "diminutive"]], "diminutive (지소사): 작음·친근함·경멸의 뉘앙스를 더하는 파생형"],
+        ["품사·파생", "adj. (형용사)", "adjective", [["Wikt", "adjective"]], "adjective (형용사): 명사의 성질·상태를 수식하며 수식하는 명사의 성·수·격에 일치하는 품사"],
+        ["품사·파생", "det. (한정사)", "determiner", [["Wikt", "determiner"]], "determiner (한정사): 명사구 앞에서 지시·수량·범위 등을 한정하는 요소"],
+        ["품사·파생", "n. (명사)", "noun", [["Wikt", "noun"]], "noun (명사): 사람·사물·추상 개념의 이름을 나타내며 성·수·격에 따라 곡용하는 품사"],
+        ["품사·파생", "v. (동사)", "verb", [["Wikt", "verb"]], "verb (동사): 동작이나 상태를 나타내며 인칭·수·시제·태·법에 따라 활용하는 품사"],
+        ["품사·파생", "num. (수사)", "numeral", [["Wikt", "numeral"]], "numeral (수사): 수량(기수)이나 순서(서수)를 나타내는 품사"],
+        ["품사·파생", "suff. (접미사)", "suffix", [["Wikt", "suffix"]], "suffix (접미사): 어간 뒤에 결합하여 품사를 바꾸거나 파생 의미를 만드는 접사"],
+        ["품사·파생", "char. (문자)", "character", [["Wikt", "character"]], "character (문자): 그리스 알파벳 자모 또는 개별 글자 기호"],
+        ["품사·파생", "punct. (문장부호)", "punctuation", [["Wikt", "punctuation"]], "punctuation (문장부호): 문장의 구분·억양·인용을 나타내는 부호"],
+        ["품사·파생", "diacr. (분음부호)", "diacritic", [["Wikt", "diacritic"]], "diacritic (분음부호): 기식·악센트·이오타 하기·분음점 등 그리스어 발음·억양 표지"],
+        ["품사·파생", "root (어근)", "root", [["Wikt", "root"]], "root (어근): 굴절 어미나 파생 접사를 제외한 단어의 핵심 원형 형태소"],
+        ["품사·파생", "demonym (거주민명)", "demonym", [["Wikt", "demonym"]], "demonym (거주민·민족명): 특정 도시·지방·국가의 주민이나 출신자를 가리키는 명칭"],
+        ["품사·파생", "patronym. (부칭명)", "patronymic", [["Wikt", "patronymic"]], "patronymic (부칭명): 아버지나 선조의 이름에서 파생된 호칭(예: Πηλεΐδης, Ἀτρείδης)"],
+        ["품사·파생", "nonce (임시조어)", "nonce-word", [["Wikt", "nonce-word"]], "nonce word (임시조어): 희극·특정 문맥의 효과를 위해 일회성으로 만들어진 단어"],
+        ["품사·파생", "acronym (두문자어)", "acronym", [["Wikt", "acronym"]], "acronym (두문자어): 여러 단어의 첫 글자를 모아 만든 약칭"],
+        ["격 (Case)", "nom. (주격)", "nominative", [["Wikt", "nom, nominative, in nominative"], ["Diorisis", "격:n"]], "nominative (주격): 문장의 주어 및 주격 보어를 나타내는 격"],
+        ["격 (Case)", "gen. (속격)", "genitive", [["Wikt", "gen, genitive"], ["Diorisis", "격:g"]], "genitive (속격): 소유·기원·분리·부분·비교 및 절대속격 구문 등을 나타내는 격"],
+        ["격 (Case)", "dat. (여격)", "dative", [["Wikt", "dat, dative, in the dative"], ["Diorisis", "격:d"]], "dative (여격): 간접목적어·이해관계·수단·도구·장소·시간 등을 나타내는 격"],
+        ["격 (Case)", "acc. (대격)", "accusative", [["Wikt", "acc, accusative"], ["Diorisis", "격:a"]], "accusative (대격): 타동사의 직접목적어·방향·범위 및 부정사의 의미상 주어를 나타내는 격"],
+        ["격 (Case)", "voc. (호격)", "vocative", [["Wikt", "voc, vocative, in the vocative"], ["Diorisis", "격:v"]], "vocative (호격): 상대방이나 대상을 직접 부를 때 사용하는 격"],
+        ["인칭 (Person)", "1st (1인칭)", "first-person", [["Wikt", "1st, 1sg*, 1pl*, in the first-person"], ["Diorisis", "인칭:1"]], "first person (1인칭): 화자 자신(나, 우리)을 가리키는 인칭"],
+        ["인칭 (Person)", "2nd (2인칭)", "second-person", [["Wikt", "2nd, 2sg*, 2pl*"], ["Diorisis", "인칭:2"]], "second person (2인칭): 청자(너, 너희)를 가리키는 인칭"],
+        ["인칭 (Person)", "3rd (3인칭)", "third-person", [["Wikt", "3rd, 3sg*, 3pl*"], ["Diorisis", "인칭:3"]], "third person (3인칭): 화자와 청자 이외의 제3자·사물(그, 그녀, 그것, 그들)을 가리키는 인칭"],
+        ["수 (Number)", "sg. (단수)", "singular", [["Wikt", "1sg*, 2sg*, 3sg*, sg, sing, singular"], ["Diorisis", "수:s"]], "singular (단수): 하나(단일 개체)를 나타내는 문법적 수"],
+        ["수 (Number)", "sg. only (단수전용)", "singular-only", [["Wikt", "singular-only"]], "singular only / singulare tantum (단수전용): 의미·관습상 복수형 없이 단수형으로만 쓰이는 어휘"],
+        ["수 (Number)", "du. (쌍수)", "dual", [["Wikt", "du, dual, in the dual"], ["Diorisis", "수:d"]], "dual (쌍수): 둘(한 쌍의 개체)을 나타내는 고전 그리스어 고유의 문법적 수"],
+        ["수 (Number)", "pl. (복수)", "plural", [["Wikt", "1pl*, 2pl*, 3pl*, pl, plur, plural, in neuter plural*, in the neuter plural*"], ["Diorisis", "수:p"]], "plural (복수): 둘 또는 셋 이상의 다수를 나타내는 문법적 수"],
+        ["수 (Number)", "pl. only (복수전용)", "plural-only", [["Wikt", "plural-only"]], "plural only / plurale tantum (복수전용): 형태상 복수형으로만 쓰이는 어휘(예: Ἀθῆναι)"],
+        ["성 (Gender)", "m. (남성)", "masculine", [["Wikt", "masc, masculine, in masculine"], ["Diorisis", "성:m"], ["LSJ", "<gen> ὁ / m."]], "masculine (남성): 남성 문법성을 가지며 정관사 ὁ와 호응하는 성"],
+        ["성 (Gender)", "f. (여성)", "feminine", [["Wikt", "fem, feminine, in feminine"], ["Diorisis", "성:f"], ["LSJ", "<gen> ἡ / f."]], "feminine (여성): 여성 문법성을 가지며 정관사 ἡ와 호응하는 성"],
+        ["성 (Gender)", "n. (중성)", "neuter", [["Wikt", "neut, neuter, in neuter, in neuter form, in neuter plural*, in the neuter plural*"], ["Diorisis", "성:n"], ["LSJ", "<gen> τό / n."]], "neuter (중성): 중성 문법성을 가지며 주격·대격·호격 형태가 일치하고 정관사 τό와 호응하는 성"],
+        ["성 (Gender)", "c. (통성)", "common", [["LSJ", "<gen> ὁ, ἡ"]], "common gender (통성): 동일한 어형으로 문맥에 따라 남성(ὁ)과 여성(ἡ) 양쪽으로 쓰이는 성"],
+        ["시제·상 (Tense/Aspect)", "pres. (현재)", "present", [["Wikt", "pres, present, in present"], ["Diorisis", "시제:p"]], "present (현재): 현재의 동작·상태나 일반적 사실(미완료 상)을 나타내는 시제"],
+        ["시제·상 (Tense/Aspect)", "impf. (미완료)", "imperfect", [["Wikt", "imperf, impf, imperfect"], ["Diorisis", "시제:i"]], "imperfect (미완료과거): 과거에 진행·반복·시도되던 동작을 나타내는 시제"],
+        ["시제·상 (Tense/Aspect)", "fut. (미래)", "future", [["Wikt", "fut, future"], ["Diorisis", "시제:f"]], "future (미래): 앞으로 일어날 동작이나 상태를 나타내는 시제"],
+        ["시제·상 (Tense/Aspect)", "aor. (부정과거)", "aorist", [["Wikt", "aor, aorist, in aorist, in the aorist"], ["Diorisis", "시제:a"]], "aorist (부정과거): 동작의 시간적 길이보다 완결·단순 발생(완결 상)을 나타내는 과거 시제"],
+        ["시제·상 (Tense/Aspect)", "pf. (완료)", "perfect", [["Wikt", "perf, pf, perfect, in perfect, in perfect passive*, in the perfect passive*"], ["Diorisis", "시제:r"]], "perfect (완료): 과거에 완료된 동작의 결과나 상태가 현재까지 지속됨을 나타내는 시제"],
+        ["시제·상 (Tense/Aspect)", "plpf. (과거완료)", "pluperfect", [["Wikt", "plup, pluperf, pluperfect"], ["Diorisis", "시제:l"]], "pluperfect (과거완료): 과거의 특정 시점 이전에 이미 완료되어 그 결과가 과거에 지속되었음을 나타내는 시제"],
+        ["시제·상 (Tense/Aspect)", "fut. pf. (미래완료)", "future-perfect", [["Wikt", "futperf"], ["Diorisis", "시제:t"]], "future perfect (미래완료): 미래의 특정 시점에 이미 완료되어 있을 상태를 나타내는 시제"],
+        ["시제·상 (Tense/Aspect)", "impfv. (미완료상)", "imperfective", [["Wikt", "imperfective"]], "imperfective aspect (미완료상): 동작의 진행·반복·지속을 나타내는 상(현재·미완료 어간)"],
+        ["시제·상 (Tense/Aspect)", "past (과거)", "past", [["Wikt", "past"]], "past tense (과거 시제): 과거의 사건이나 상태를 가리키는 시제 범주"],
+        ["태 (Voice)", "act. (능동)", "active", [["Wikt", "act, active, active-infinitive*"], ["Diorisis", "태:a"]], "active (능동태): 주어가 동작을 직접 행함을 나타내는 태"],
+        ["태 (Voice)", "act. only (능동전용)", "active-only", [["Wikt", "active-only"]], "active only (능동전용): 중간태·수동태 형태 없이 능동태로만 활용하는 동사"],
+        ["태 (Voice)", "mid. (중간)", "middle", [["Wikt", "mid, middle, middle-infinitive*, in the middle voice"], ["Diorisis", "태:m"]], "middle (중간태): 주어 자신에게 동작의 결과가 돌아오거나 주어가 직접 이해관계를 가짐을 나타내는 태"],
+        ["태 (Voice)", "mid. only (중간전용)", "middle-only", [["Wikt", "middle-only"]], "middle only (중간전용): 능동태 없이 중간태 형태로만 쓰이는 동사"],
+        ["태 (Voice)", "pass. (수동)", "passive", [["Wikt", "pass, passive, passive-infinitive*, in perfect passive*, in the perfect passive*, in the passive, in the passive voice"], ["Diorisis", "태:p"]], "passive (수동태): 주어가 외부로부터 동작을 당하거나 받음을 나타내는 태"],
+        ["태 (Voice)", "pass. only (수동전용)", "passive-only", [["Wikt", "passive-only"]], "passive only (수동전용): 수동태 형태로만 활용하는 동사"],
+        ["태 (Voice)", "mp. (중간·수동)", "mediopassive", [["Wikt", "mp, mid/pass, mediopassive, mediopassive-infinitive*, in the mediopassive form, in middle or passive"], ["Diorisis", "태:e"]], "mediopassive (중간·수동태): 어형이 같아 문맥에 따라 중간태 또는 수동태로 해석되는 태"],
+        ["태 (Voice)", "dep. (이형동사)", "deponent", [["Wikt", "dep, deponent"]], "deponent (이형동사): 형태는 중간태·수동태이지만 의미는 능동으로 쓰이는 동사"],
+        ["법 (Mood)", "ind. (직설법)", "indicative", [["Wikt", "ind, indic, indicative"], ["Diorisis", "법:i"]], "indicative (직설법): 실제 일어난 사실이나 객관적 진술·질문을 나타내는 서법"],
+        ["법 (Mood)", "subj. (접속법)", "subjunctive", [["Wikt", "subj, subjunctive"], ["Diorisis", "법:s"]], "subjunctive (접속법): 의지·권유·목적·두려움·일반적 조건 등을 나타내는 서법"],
+        ["법 (Mood)", "opt. (희구법)", "optative", [["Wikt", "opt, optative"], ["Diorisis", "법:o"]], "optative (희구법): 소망·가능성·가정·과거 시제의 목적절 및 간접화법 등을 나타내는 서법"],
+        ["법 (Mood)", "impv. (명령법)", "imperative", [["Wikt", "imperat, impv, imperative, in imperative"], ["Diorisis", "법:m"]], "imperative (명령법): 명령·요구·금지·허용을 나타내는 서법"],
+        ["법 (Mood)", "inf. (부정사)", "infinitive", [["Wikt", "inf, infin, infinitive, middle-infinitive*, active-infinitive*, passive-infinitive*, mediopassive-infinitive*"], ["Diorisis", "법:n"]], "infinitive (부정사): 인칭·수 변화 없이 동사의 의미를 명사적·보충적으로 표현하는 준동사"],
+        ["법 (Mood)", "ptcp. (분사)", "participle", [["Wikt", "part, ptcp, participle, in participle"], ["Diorisis", "법:p"]], "participle (분사): 동사의 시제·태와 형용사의 성·수·격 변화를 동시에 지니는 동사적 형용사"],
+        ["법 (Mood)", "verbal adj. (동사적 형용사)", "verbal-adjective", [["Wikt", "verbal-adjective"]], "verbal adjective (동사적 형용사): 가능(-τός)이나 당위·의무(-τέος)의 뜻을 나타내는 형용사 파생형"],
+        ["법 (Mood)", "gerundive (동명사적 형용사)", "gerundive", [["Wikt", "gerundive"]], "gerundive (동명사적 형용사): 행위의 당위나 필요를 나타내는 동사적 형용사 용법"],
+        ["등급 (Degree)", "pos. (원급)", "positive", [["Wikt", "positive"]], "positive (원급): 비교나 최상의 의미가 없는 형용사·부사의 기본 등급"],
+        ["등급 (Degree)", "comp. (비교급)", "comparative", [["Wikt", "comp, compar, cmpr, comparative, in comparative"], ["Diorisis", "등급:c"]], "comparative (비교급): 둘 사이의 성질이나 정도를 비교하는 등급(-τερος, -ίων 등)"],
+        ["등급 (Degree)", "superl. (최상급)", "superlative", [["Wikt", "superl, super, sup, supl, superlative"], ["Diorisis", "등급:s"]], "superlative (최상급): 여럿 가운데 가장 높은 정도를 나타내는 등급(-τατος, -ιστος 등)"],
+        ["등급 (Degree)", "not comp. (비교 불가)", "not-comparable", [["Wikt", "not-comparable"]], "not comparable (비교 변화 불가): 의미·형태상 비교급과 최상급을 취하지 않는 형용사·부사"],
+        ["등급 (Degree)", "no superl. (최상급 없음)", "no-superlative", [["Wikt", "no-superlative"]], "no superlative (최상급 없음): 비교급은 있으나 최상급 어형이 문증되지 않는 형용사·부사"],
+        ["곡용·축약", "1st decl. (제1곡용)", "first-declension", [["Wikt", "declension-1"], ["Morpheus", "1st & 2nd*, 1st&2nd*"]], "first declension (제1곡용): 어간이 -α 또는 -η로 끝나는 명사·형용사의 곡용 유형"],
+        ["곡용·축약", "2nd decl. (제2곡용)", "second-declension", [["Wikt", "declension-2"], ["Morpheus", "1st & 2nd*, 1st&2nd*"]], "second declension (제2곡용): 어간이 -ο로 끝나는 명사·형용사의 곡용 유형"],
+        ["곡용·축약", "3rd decl. (제3곡용)", "third-declension", [["Wikt", "declension-3"]], "third declension (제3곡용): 자음이나 -ι, -υ, 이중모음 등으로 끝나는 명사·형용사의 곡용 유형"],
+        ["곡용·축약", "indecl. (곡용 불가)", "indeclinable", [["Wikt", "indecl, invariable"], ["Morpheus", "indeclform"]], "indeclinable (곡용 불가): 격·수·성에 따라 어미가 곡용(변화)하지 않고 단일 형태로 쓰이는 어형"],
+        ["곡용·축약", "irreg. (불규칙)", "irregular", [["Wikt", "irreg"], ["Morpheus", "irreg_conj, irreg_decl"]], "irregular (불규칙 변화): 표준 곡용·활용 규칙을 따르지 않거나 보충법(suppletion)을 쓰는 변화"],
+        ["곡용·축약", "defect. (불완전)", "defective", [["Wikt", "defect, defective"]], "defective (불완전 변화): 일부 시제·법·격 등의 활용형이 결여된 어휘"],
+        ["곡용·축약", "contr. (축약)", "contracted", [["Wikt", "contr"]], "contracted (축약형): 어간 말 모음(α, ε, ο)과 어미 모음이 결합해 장모음·이중모음으로 줄어든 형태"],
+        ["곡용·축약", "uncontr. (비축약)", "uncontracted", [["Wikt", "uncontr"]], "uncontracted (비축약형): 모음 축약이 일어나지 않고 어간 모음과 어미 모음이 분리 표기된 형태"],
+        ["곡용·축약", "suppl. (보충법)", "suppletive", [["Wikt", "suppletive"]], "suppletive (보충법 변화): 서로 다른 어근이 하나의 패러다임을 보충해 이루는 불규칙 변화(예: φέρω-οἴσω-ἤνεγκον)"],
+        ["용법·지배격", "trans. (타동)", "transitive", [["Wikt", "trans, transitive"]], "transitive (타동사): 동작의 대상이 되는 직접목적어(주로 대격)를 취하는 용법"],
+        ["용법·지배격", "intr. (자동)", "intransitive", [["Wikt", "intr, intransitive"]], "intransitive (자동사): 직접목적어 없이 주어의 동작·상태만으로 완결되는 용법"],
+        ["용법·지배격", "ditrans. (이중타동)", "ditransitive", [["Wikt", "ditrans, ditransitive"]], "ditransitive (이중타동사): 두 개의 목적어(예: 사람 대격 + 사물 대격)를 함께 취하는 용법"],
+        ["용법·지배격", "trans./intr. (자·타동 겸용)", "ambitransitive", [["Wikt", "ambitransitive"]], "ambitransitive (자·타동 겸용): 문맥에 따라 목적어를 취하는 타동사와 목적어 없는 자동사로 모두 쓰이는 동사"],
+        ["용법·지배격", "refl. (재귀)", "reflexive", [["Wikt", "refl, reflexive"]], "reflexive (재귀 용법): 동작의 대상이 주어 자신으로 되돌아가는 용법"],
+        ["용법·지배격", "recip. (상호)", "reciprocal", [["Wikt", "recip, reciprocal"]], "reciprocal (상호 용법): 복수의 주체가 서로에게 동작을 주고받는 용법"],
+        ["용법·지배격", "impers. (비인칭)", "impersonal", [["Wikt", "impers, impersonal"]], "impersonal (비인칭 용법): 특정한 인칭 주어 없이 3인칭 단수로 쓰이는 용법(예: δεῖ, χρή)"],
+        ["용법·지배격", "encl. (전접어)", "enclitic", [["Wikt", "encl, enclitic"]], "enclitic (전접어): 고유 악센트를 잃고 앞 단어에 기대어 발음되며 앞 단어에 제2 액센트를 유발할 수 있는 어휘"],
+        ["용법·지배격", "procl. (후접어)", "proclitic", [["Wikt", "procl, proclitic"]], "proclitic (후접어): 고유 악센트 없이 뒤따르는 단어에 기대어 발음되는 어휘(예: ὁ, εἰς, οὐ)"],
+        ["용법·지배격", "postpos. (후치어)", "postpositive", [["Wikt", "postpos, postpositive"]], "postpositive (후치어): 절의 맨 앞에 오지 못하고 반드시 둘째 자리 이후에 놓이는 단어(예: γάρ, δέ, μέν)"],
+        ["용법·지배격", "crasis (모음융합)", "crasis", [["Wikt", "crasis"]], "crasis (모음융합): 앞 단어의 어말 모음과 뒤 단어의 어두 모음이 한 단어로 합쳐진 현상(예: κἀγώ)"],
+        ["용법·지배격", "elided (모음탈락)", "elided", [["Wikt", "elided"]], "elided (모음탈락형): 뒤 단어의 어두 모음 앞에서 어말 단모음이 생략되고 아포스트로피(’)가 붙은 형태"],
+        ["용법·지배격", "elision (모음탈락)", "elision", [["Wikt", "elision"]], "elision (모음탈락): 모음 충돌을 피하기 위해 어말 단모음이 탈락하는 음운 현상"],
+        ["용법·지배격", "apoc. (어말탈락)", "apocopic", [["Wikt", "apoc, apocopic"]], "apocope (어말탈락): 자음 앞에서 전치사 등의 어말 단모음이 탈락한 형태(예: πάρ, κάτ)"],
+        ["용법·지배격", "sync. (어중탈락)", "syncopated", [["Wikt", "sync, syncopated, syncope"]], "syncope (어중탈락): 단어 내부의 모음이 탈락해 줄어든 형태(예: πατρός)"],
+        ["용법·지배격", "movable-nu (유동 ν)", "movable-nu", [["Wikt", "movable-nu, with movable nu"], ["Morpheus", "nu_movable, movable_nu"]], "movable nu / ν ἐφελκυστικόν (유동 ν): 모음으로 시작하는 단어 앞이나 문장 끝에서 어말에 덧붙는 -ν"],
+        ["용법·지배격", "subst. (명사적 용법)", "substantive", [["Wikt", "subst, substantive, as substantive, as a substantive, as a noun"]], "substantive (명사적 용법): 형용사·분사·부정사 등이 관사와 함께 또는 단독으로 명사처럼 쓰이는 용법"],
+        ["용법·지배격", "attrib. (한정적)", "attributive", [["Wikt", "attrib, attributive"]], "attributive (한정적 용법): 관사와 명사 사이 등에 위치해 명사를 직접 수식·한정하는 위치"],
+        ["용법·지배격", "pred. (서술적)", "predicative", [["Wikt", "pred, predicative"]], "predicative (서술적 용법): 관사의 한정 범위 밖에 놓여 서술어·보어처럼 기능하는 위치"],
+        ["용법·지배격", "adv. (부사적)", "adverbial", [["Wikt", "adv, adverbial, as adverb, as an adverb"]], "adverbial (부사적 용법): 명사·형용사의 특정 격이나 구문이 부사처럼 쓰이는 용법"],
+        ["용법·지배격", "correl. (상관사)", "correlative", [["Wikt", "correl, correlative"]], "correlative (상관사): 지시·의문·관계·부정 계열이 형태상 짝을 이루는 대명사·부사군"],
+        ["용법·지배격", "dem. (지시사)", "demonstrative", [["Wikt", "dem, demonstrative"]], "demonstrative (지시사): 근칭·원칭 등 대상을 가리키는 지시 대명사·형용사(예: οὗτος, ἐκεῖνος)"],
+        ["용법·지배격", "interrog. (의문사)", "interrogative", [["Wikt", "interrog, interrogative"]], "interrogative (의문사): 직접·간접 의문을 이끄는 의문 대명사·형용사·부사(예: τίς)"],
+        ["용법·지배격", "rel. (관계사)", "relative", [["Wikt", "rel, relative"]], "relative (관계사): 선행사를 받아 관계절을 이끄는 관계 대명사·형용사·부사(예: ὅς)"],
+        ["용법·지배격", "indef. (부정사)", "indefinite", [["Wikt", "indef, indefinite"]], "indefinite (부정대명사·부정사): 특정되지 않은 사람·사물·정도를 가리키는 어휘(예: τις)"],
+        ["용법·지배격", "pers. (인칭)", "personal", [["Wikt", "pers, personal"]], "personal (인칭대명사): 1·2·3인칭을 나타내는 대명사(예: ἐγώ, σύ)"],
+        ["용법·지배격", "poss. (소유)", "possessive", [["Wikt", "poss, possessive"]], "possessive (소유형용사·소유대명사): 소유 관계를 나타내는 형용사·대명사(예: ἐμός, σός)"],
+        ["용법·지배격", "card. (기수사)", "cardinal", [["Wikt", "card, cardinal"]], "cardinal (기수사): 하나, 둘, 셋 등 기본 수량을 나타내는 수사"],
+        ["용법·지배격", "ord. (서수사)", "ordinal", [["Wikt", "ord, ordinal"]], "ordinal (서수사): 첫째, 둘째, 셋째 등 순서·차례를 나타내는 수사"],
+        ["용법·지배격", "distrib. (배분수사)", "distributive", [["Wikt", "distrib, distributive"]], "distributive (배분수사): 각자 몇 씩의 배분을 나타내는 수사"],
+        ["용법·지배격", "mult. (배수사)", "multiplicative", [["Wikt", "mult, multiplicative"]], "multiplicative (배수사): 몇 배·몇 겹을 나타내는 수사"],
+        ["용법·지배격", "굴절형", "form-of", [["Wikt", "form-of"]], "inflected form (굴절형): 기본 표제어에서 곡용이나 활용을 통해 파생된 어형"],
+        ["용법·지배격", "alt. (이형태)", "alternative", [["Wikt", "alt, alternative, alt-of, variant"]], "alternative (이형태): 동일 표제어의 다른 철자 또는 허용되는 대체 어형"],
+        ["용법·지배격", "고어", "archaic", [["Wikt", "archaic"]], "archaic (고어): 고전기 이전의 옛 어형이나 오래된 문체에 쓰이는 표현"],
+        ["용법·지배격", "희귀어", "rare", [["Wikt", "rare"]], "rare (희귀어): 전승 문헌에서 출현 빈도가 매우 낮은 어형"],
+        ["용법·지배격", "c. gen. (속격 지배)", "with-genitive", [["Wikt", "with-genitive, construed with the genitive, takes the genitive case"]], "with genitive (속격 지배): 목적어나 보어로 속격(genitive)을 취하는 용법"],
+        ["용법·지배격", "c. dat. (여격 지배)", "with-dative", [["Wikt", "with-dative, construed with the dative, construed with a dative"]], "with dative (여격 지배): 목적어나 보어로 여격(dative)을 취하는 용법"],
+        ["용법·지배격", "c. acc. (대격 지배)", "with-accusative", [["Wikt", "with-accusative, construed with the accusative"]], "with accusative (대격 지배): 목적어나 보어로 대격(accusative)을 취하는 용법"],
+        ["용법·지배격", "c. inf. (부정사 지배)", "with-infinitive", [["Wikt", "with-infinitive, with the infinitive, construed with the infinitive, used with infinitive"]], "with infinitive (부정사 지배): 보충어로 부정사(infinitive) 구문을 취하는 용법"],
+        ["용법·지배격", "c. ind. (직설법 지배)", "with-indicative", [["Wikt", "with indicative, with-indicative, with the indicative"]], "with indicative (직설법 지배): 접속사·불변화사 등이 종속절에 직설법 동사를 취하는 구문"],
+        ["용법·지배격", "c. subj. (접속법 지배)", "with-subjunctive", [["Wikt", "with subjunctive, with-subjunctive"]], "with subjunctive (접속법 지배): 접속사·불변화사 등이 종속절에 접속법 동사를 취하는 구문"],
+        ["용법·지배격", "c. opt. (희구법 지배)", "with-optative", [["Wikt", "with optative, with-optative"]], "with optative (희구법 지배): 접속사·불변화사 등이 종속절에 희구법 동사를 취하는 구문"],
+        ["용법·지배격", "indir. q. (간접의문)", "in-indirect-questions", [["Wikt", "in indirect questions, in-indirect-questions"]], "in indirect questions (간접의문 용법): 동사의 목적절로 쓰이는 간접의문문을 이끄는 용법"],
+        ["용법·지배격", "in pl. (복수 용법)", "in-plural", [["Wikt", "in-plural"]], "in the plural (복수형 용법): 특히 복수형으로 쓰일 때 이 의미를 갖는 용법"],
+        ["용법·지배격", "usu. pl. (주로 복수)", "plural-normally", [["Wikt", "plural-normally"]], "usually plural (주로 복수형): 단수형도 가능하나 관용적으로 복수형으로 자주 쓰이는 어휘"],
+        ["용법·지배격", "in comp. (합성어)", "in-compounds", [["Wikt", "in-compounds"]], "in compounds (합성어 용법): 다른 어근·접사와 결합한 합성어 내부에서 쓰이는 용법"],
+        ["용법·지배격", "abs. (절대 용법)", "absolute", [["Wikt", "absolute"]], "absolute (절대 용법): 명시적인 목적어나 보어 없이 단독으로 쓰이는 용법"],
+        ["용법·지배격", "of pers. (사람에 대해)", "of-persons", [["Wikt", "of persons, of a person, of people, of person, of humans, of human, of human beings"]], "of persons (사람을 가리킬 때): 인물·인간을 주어나 대상으로 할 때의 의미"],
+        ["용법·지배격", "of men (인간·남성에 대해)", "of-men", [["Wikt", "of men"]], "of men (인간·남성을 가리킬 때): 신·동물·여성과 대비되는 인간 또는 남성에 대해 쓰이는 의미"],
+        ["용법·지배격", "of things (사물에 대해)", "of-things", [["Wikt", "of things"]], "of things (사물을 가리킬 때): 물건·사태·추상적 대상을 가리킬 때의 의미"],
+        ["용법·지배격", "of time (시간)", "of-time", [["Wikt", "of time, of a time"]], "of time (시간적 의미): 공간이 아니라 시간적 경과·시점을 나타내는 용법"],
+        ["용법·지배격", "of place (장소)", "of-place", [["Wikt", "of place, of places, of a place, of location, of locations"]], "of place (공간적 의미): 위치·방향 등 공간적 관계를 나타내는 용법"],
+        ["용법·지배격", "fig. (비유적)", "figuratively", [["Wikt", "figuratively, metaphoric"]], "figuratively (비유적): 문자적 뜻에서 확장된 은유·비유적 의미"],
+        ["용법·지배격", "lit. (문자적)", "literally", [["Wikt", "literally"]], "literally (문자적): 비유적 확장이 아닌 단어 본래의 직접적·문자적 의미"],
+        ["용법·지배격", "meton. (환유적)", "metonymically", [["Wikt", "metonymically"]], "metonymically (환유적): 인접성·연관성에 기반해 대상을 대신 가리키는 환유 표현"],
+        ["용법·지배격", "broadly (광의)", "broadly", [["Wikt", "broadly"]], "broadly (넓은 의미): 원래 뜻보다 포괄적으로 확장되어 쓰이는 의미"],
+        ["용법·지배격", "euphem. (완곡어법)", "euphemistic", [["Wikt", "euphemistic"]], "euphemistic (완곡어법): 불길하거나 직접적인 표현을 피하여 돌려 말하는 용법"],
+        ["용법·지배격", "ellipt. (생략 용법)", "ellipsis", [["Wikt", "ellipsis"]], "elliptical (생략 용법): 문맥상 자명한 명사·동사 등이 생략된 채 쓰이는 관용 구문"],
+        ["용법·지배격", "hist. (역사 용어)", "historical", [["Wikt", "historical"]], "historical (역사적 용어): 고대 그리스의 특정 제도·관직·역사적 문맥에 쓰이는 어휘"],
+        ["용법·지배격", "rhet. (수사학)", "rhetoric", [["Wikt", "rhetoric"]], "rhetoric (수사학 용어): 변론술·수사학의 전문 개념으로 쓰이는 의미"],
+        ["용법·지배격", "disc. (담화 표지)", "discourse", [["Wikt", "discourse"]], "discourse marker (담화 표지): 발화의 전환·강조·호응을 이끄는 대화적 용법"],
+        ["용법·지배격", "lit. style (문어체)", "literary", [["Wikt", "literary"]], "literary (문어체): 구어보다 문학·격식체 문헌에서 주로 쓰이는 표현"],
+        ["용법·지배격", "in prose (산문)", "in-prose", [["Wikt", "in prose, in attic and prose*, in attic prose*"]], "in prose (산문 용법): 운문보다 고전기 산문 문헌에서 주로 쓰이는 형태·의미"],
+        ["용법·지배격", "tmesis (분치법)", "in-tmesis", [["Wikt", "in tmesis"]], "in tmesis (분치법): 서사시·운문에서 합성동사의 접두사가 동사 어간과 떨어져 놓인 용법"],
+        ["용법·지배격", "vulg. (속어)", "vulgar", [["Wikt", "vulgar"]], "vulgar (속어·비속어): 희극·구어 등에서 쓰이는 거칠거나 저속한 표현"],
+        ["용법·지배격", "usu. (보통)", "usually", [["Wikt", "usually"]], "usually (대개·보통): 문헌에서 일반적으로 이 용법이나 형태로 쓰임을 표시"],
+        ["용법·지배격", "often (종종)", "often", [["Wikt", "often"]], "often (자주): 해당 맥락이나 의미로 빈번히 쓰임을 표시"],
+        ["용법·지배격", "esp. (특히)", "especially", [["Wikt", "especially, in particular"]], "especially (특히): 여러 용법 가운데 두드러지게 쓰이는 핵심 맥락을 표시"],
+        ["용법·지배격", "sometimes (때때로)", "sometimes", [["Wikt", "sometimes"]], "sometimes (간혹): 상황에 따라 이 의미나 형태로도 쓰임을 표시"],
+        ["용법·지배격", "uncommon (드묾)", "uncommon", [["Wikt", "uncommon"]], "uncommon (드문 어형): 표준 어형에 비해 출현 빈도가 낮은 형태"],
+        ["용법·지배격", "proscr. (비표준)", "proscribed", [["Wikt", "proscribed"]], "proscribed (비표준·기피형): 고대 문법가·아티카주의자들이 피하도록 권고한 형태"],
+        ["용법·지배격", "hypercorr. (과잉교정)", "hypercorrect", [["Wikt", "hypercorrect"]], "hypercorrect (과잉교정형): 표준 규범을 지나치게 유추 적용하여 생긴 형태"],
+        ["용법·지배격", "uncount. (불가산)", "uncountable", [["Wikt", "uncountable, not countable"]], "uncountable (불가산 명사): 개별 수량으로 세지 않는 물질·추상 개념 명사 용법"],
+        ["용법·지배격", "count. (가산)", "countable", [["Wikt", "countable"]], "countable (가산 명사): 단수·복수로 개별 수량을 셀 수 있는 명사 용법"],
+        ["용법·지배격", "collect. (집합)", "collective", [["Wikt", "collective"]], "collective (집합 용법): 단수 형태로 여럿의 무리·집합 전체를 가리키는 용법"],
+        ["용법·지배격", "prox. (근칭)", "proximal", [["Wikt", "proximal"]], "proximal (근칭 지시): 화자와 가까운 대상을 가리키는 지시 용법(예: ὅδε, οὗτος)"],
+        ["용법·지배격", "neg. (부정)", "negative", [["Wikt", "negative, in the negative"]], "negative (부정 용법): 부정문이나 부정어(οὐ, μή)와 결합해 쓰이는 용법"],
+        ["용법·지배격", "relat. (관계 형용사)", "relational", [["Wikt", "relational"]], "relational (관계적): 성질·정도가 아니라 소속·범주·관련성을 나타내는 형용사 용법"],
+        ["용법·지배격", "medial (어중형)", "medial", [["Wikt", "medial"]], "medial (어중·중간 위치): 단어의 중간 위치에 나타나거나 중간적 성격을 띠는 형태·용법"],
+        ["용법·지배격", "modal (양태)", "modal", [["Wikt", "modal"]], "modal (양태 용법): 가능·필연·가정·소망 등 화자의 태도를 나타내는 서법·불변화사 용법(예: ἄν)"],
+        ["용법·지배격", "copul. (연결동사)", "copulative", [["Wikt", "copulative"]], "copulative (연결동사·계사): 주어와 주격 보어를 연결하는 용법(예: εἰμί, γίγνομαι)"],
+        ["용법·지배격", "caus. (사역)", "causative", [["Wikt", "causative"]], "causative (사역 동사): 남에게 어떤 동작이나 상태를 하게 함을 나타내는 용법"],
+        ["용법·지배격", "iter. (반복상)", "iterative", [["Wikt", "iterative"]], "iterative (반복·습관상): 동작이 되풀이되거나 습관적으로 일어남을 나타내는 형태·용법(예: -σκον)"],
+        ["용법·지배격", "stat. (상태상)", "stative", [["Wikt", "stative"]], "stative (상태 동사): 동작의 변화가 아니라 지속되는 상태를 나타내는 용법"],
+        ["용법·지배격", "desid. (희망동사)", "desiderative", [["Wikt", "desiderative"]], "desiderative (희망·욕구 동사): '~하고 싶어하다'는 뜻을 지니는 파생 동사(예: -σείω)"],
+        ["용법·지배격", "adj. use (형용사적)", "adjectival", [["Wikt", "adjectival, as adjective, as an adjective, used adjectivally"]], "adjectival (형용사적 용법): 분사·명사·부사 등이 형용사처럼 명사를 수식하는 용법"],
+        ["용법·지배격", "obl. (사격)", "oblique", [["Wikt", "oblique, in oblique cases"]], "oblique cases (사격): 주격과 호격을 제외한 속격·여격·대격을 통칭하는 격 범주"],
+        ["용법·지배격", "loc. (처격)", "locative", [["Wikt", "locative"]], "locative (처격): 장소를 나타내는 고대 부사적 격 어미(-ι, -οι, -σι 등, 예: οἴκοι, Ἀθήνησι)"],
+        ["용법·지배격", "instr. (구격)", "instrumental", [["Wikt", "instrumental"]], "instrumental (구격·수단격): 수단·도구·동반을 나타내는 고대 격 용법(여격으로 흡수 또는 -φι)"],
+        ["용법·지배격", "absol. (절대격)", "absolutive", [["Wikt", "absolutive"]], "absolutive (절대격·독립 구문): 주절의 통사 구조와 분리되어 독립적으로 쓰이는 구문 용법"],
+        ["용법·지배격", "partit. (부분)", "partitive", [["Wikt", "partitive"]], "partitive (부분 용법): 전체 가운데 일부를 가리키는 용법(주로 부분 속격과 결합)"],
+        ["용법·지배격", "anaph. (조응)", "anaphoric", [["Wikt", "anaphoric"]], "anaphoric (조응·전방지시): 앞 문맥에 이미 언급된 대상을 다시 가리키는 지시 용법(예: αὐτός, οὗτος)"],
+        ["용법·지배격", "cond. (조건)", "conditional", [["Wikt", "conditional"]], "conditional (조건 용법): 조건절(εἰ, ἐάν 등)을 이끌거나 조건 문맥에서 쓰이는 용법"],
+        ["용법·지배격", "temp. (시간)", "temporal", [["Wikt", "temporal"]], "temporal (시간 용법): 시간의 선후·동시·지속을 나타내는 접속사·부사·구문 용법"],
+        ["용법·지배격", "def. (한정)", "definite", [["Wikt", "definite"]], "definite (한정·특정): 구체적으로 특정된 대상을 가리키는 용법"],
+        ["용법·지배격", "inanim. (무생물)", "inanimate", [["Wikt", "inanimate"]], "inanimate (무생물): 사람이나 동물이 아닌 사물·무생물 대상에 대해 쓰이는 용법"],
+        ["용법·지배격", "anim. (유생물)", "animate", [["Wikt", "animate"]], "animate (유생물): 살아 있는 사람·동물·신적 존재를 가리키는 용법"],
+        ["용법·지배격", "abstr. (추상)", "abstract", [["Wikt", "abstract, in the abstract"]], "abstract (추상적): 구체적 물체가 아니라 관념·성질·상태 등 추상적 개념으로 쓰이는 의미"],
+        ["용법·지배격", "concr. (구체)", "concrete", [["Wikt", "concrete, in the concrete"]], "concrete (구체적): 추상 개념이 아니라 실재하는 개별 사물·행위 결과물로 쓰이는 의미"],
+        ["용법·지배격", "c. art. (관사 동반)", "with-article", [["Wikt", "with article, with the article, with-definite-article, with the definite article"]], "with the article (정관사 동반): 정관사(ὁ, ἡ, τό)와 결합해 특정한 의미나 명사적 용법을 이루는 구문"],
+        ["용법·지배격", "sine art. (무관사)", "without-article", [["Wikt", "without article"]], "without article (무관사 용법): 정관사 없이 관용적으로 쓰이는 구문"],
+        ["용법·지배격", "sine subst. (명사 생략)", "without-noun", [["Wikt", "without-noun, without a noun"]], "without a noun (명사 생략): 수식받는 명사가 생략되어 형용사·한정사가 단독으로 쓰이는 용법"],
+        ["용법·지배격", "c. ptcp. (분사 지배)", "with-participle", [["Wikt", "with participle, with a participle"]], "with participle (분사 구문 지배): 보충어로 분사(participle)를 취하는 동사·구문 용법"],
+        ["용법·지배격", "c. cogn. acc. (동족목적어)", "with-cognate-accusative", [["Wikt", "with cognate accusative, construed with a cognate accusative"]], "with cognate accusative (동족목적어): 동사와 어원·의미가 같은 명사를 대격 목적어로 취하는 구문"],
+        ["용법·지배격", "c. dupl. acc. (이중대격)", "with-double-accusative", [["Wikt", "with double accusative, with duplicate accusative, construed with a duplicated accusative"]], "with double accusative (이중대격): 사람과 사물 등 두 개의 대격 목적어를 함께 취하는 구문"],
+        ["용법·지배격", "c. neg. (부정어 동반)", "with-negative", [["Wikt", "with negative, with a negative, with negatives, after negatives, after a negative"]], "with negative (부정어 동반): οὐ, μή 등 부정어와 함께 또는 부정문 뒤에 이어져 쓰이는 용법"],
+        ["용법·지배격", "c. aor. (부정과거 동반)", "with-aorist", [["Wikt", "with aorist"]], "with aorist (부정과거 동반): 부정과거 시제 동사와 결합하여 쓰이는 구문 용법"],
+        ["용법·지배격", "c. pres. (현재 시제 동반)", "with-present", [["Wikt", "with present"]], "with present (현재 시제 동반): 현재 시제 동사와 결합하여 쓰이는 구문 용법"],
+        ["용법·지배격", "c. impf. (미완료 동반)", "with-imperfect", [["Wikt", "with imperfect"]], "with imperfect (미완료 동반): 미완료 과거 동사와 결합하여 쓰이는 구문 용법"],
+        ["용법·지배격", "c. comp. (비교급 동반)", "with-comparative", [["Wikt", "with comparative"]], "with comparative (비교급 동반): 비교급 형용사·부사를 수식하거나 비교 구문에 결합하는 용법"],
+        ["용법·지배격", "c. superl. (최상급 동반)", "with-superlative", [["Wikt", "with superlative, with a superlative"]], "with superlative (최상급 동반): 최상급을 강조하는 구문 용법(예: ὡς/ὅτι + 최상급)"],
+        ["용법·지배격", "act. sense (능동 의미)", "in-active-sense", [["Wikt", "in active sense, with active meaning"]], "in active sense (능동 의미): 형태와 달리 의미상 능동적으로 해석되는 용법"],
+        ["용법·지배격", "mid. sense (중간 의미)", "in-middle-sense", [["Wikt", "in middle sense"]], "in middle sense (중간태 의미): 수동태·완료형 등이 의미상 중간태(재귀·이해관계)로 쓰이는 용법"],
+        ["용법·지배격", "pass. sense (수동 의미)", "in-passive-sense", [["Wikt", "in passive sense, in a passive sense, with passive meaning, with passive sense"]], "in passive sense (수동 의미): 능동태·중간태 형태이면서도 의미상 수동으로 해석되는 용법"],
+        ["용법·지배격", "pres. sense (현재 의미)", "in-present-sense", [["Wikt", "in present sense, with present sense, with a present sense"]], "in present sense (현재 의미): 완료·부정과거 형태이면서 현재 상태의 뜻으로 쓰이는 용법(예: οἶδα, ἕστηκα)"],
+        ["용법·지배격", "subord. cl. (종속절)", "in-subordinate-clauses", [["Wikt", "in subordinate clauses, in a subordinate clause, in the subordinate clause, in dependent clauses"]], "in subordinate clauses (종속절 용법): 주절이 아니라 종속절 내부에서 주로 쓰이는 용법"],
+        ["용법·지배격", "main cl. (주절)", "in-main-clauses", [["Wikt", "in main clauses, in a main clause, in the main clause, in independent clauses, in an independent clause"]], "in main clauses (주절 용법): 독립절·주절에서 주로 쓰이는 용법"],
+        ["용법·지배격", "in phr. (관용구)", "in-phrases", [["Wikt", "in phrases"]], "in phrases (관용구 용법): 단독보다 고정된 어구나 관용 표현 속에서 쓰이는 용법"],
+        ["용법·지배격", "in oaths (맹세·서약)", "in-oaths", [["Wikt", "in oaths, in oath formulae"]], "in oaths (맹세 표현): νὴ Δία, μὰ τοὺς θεούς 등 신에게 맹세·호소하는 구문 용법"],
+        ["용법·지배격", "idiom. (관용적)", "idiomatic", [["Wikt", "idiomatic"]], "idiomatic (관용적 표현): 개별 어휘의 직역을 넘어 관습적으로 굳어진 의미"],
+        ["용법·지배격", "onomat. (의성어)", "onomatopoeic", [["Wikt", "onomatopoeic"]], "onomatopoeic (의성어·의태어): 자연의 소리나 음향을 모방하여 만들어진 어휘"],
+        ["용법·지배격", "indir. (간접)", "indirect", [["Wikt", "indirect"]], "indirect (간접 용법): 간접화법·간접의문 등 간접 인용 문맥에서 쓰이는 용법"],
+        ["용법·지배격", "affirm. (긍정·응답)", "affirmative", [["Wikt", "affirmative"]], "affirmative (긍정 용법): 긍정문이나 동의·확언의 응답에 쓰이는 용법"],
+        ["용법·지배격", "repeat. (반복 구문)", "repeated", [["Wikt", "repeated"]], "repeated (반복 구문): 동일 어휘가 짝을 이루어 반복 대조되는 용법(예: μέν…δέ, ἤ…ἤ)"],
+        ["용법·지배격", "intens. (강조어)", "intensifier", [["Wikt", "intensifier"]], "intensifier (강조 표현): 뒤따르거나 앞선 말의 정도·어조를 강하게 돋우는 용법"],
+        ["용법·지배격", "reconstr. (재구형)", "reconstruction", [["Wikt", "reconstruction"]], "reconstruction (언어학적 재구형): 문헌에 직접 문증되지 않고 비교언어학적으로 추정한 어형"],
+        ["용법·지배격", "nonstd. (비표준)", "nonstandard", [["Wikt", "nonstandard"]], "nonstandard (비표준형): 고전기 표준 철자·문법 규범에서 벗어난 구어·후대 변이형"],
+        ["용법·지배격", "obs. (폐어)", "obsolete", [["Wikt", "obsolete"]], "obsolete (폐어·사어): 이른 시기에만 쓰이고 후대에는 자취를 감춘 어형·의미"],
+        ["용법·지배격", "gender-neut. (성중립)", "gender-neutral", [["Wikt", "gender-neutral"]], "gender-neutral (성별 중립): 남성·여성 구분 없이 사람 일반을 포괄해 가리키는 용법"],
+        ["용법·지배격", "usu. f. (주로 여성)", "feminine-usually", [["Wikt", "feminine-usually"]], "usually feminine (주로 여성형): 문맥상 대개 여성 명사·형용사로 쓰이는 어휘"],
+        ["용법·지배격", "derog. (경멸적)", "derogatory", [["Wikt", "derogatory"]], "derogatory (경멸·비하적): 대상을 낮추거나 깎아내리는 어조로 쓰이는 표현"],
+        ["용법·지배격", "humor. (해학적)", "humorous", [["Wikt", "humorous"]], "humorous (해학·희극적): 희극이나 풍자에서 웃음을 유발하기 위해 쓰이는 표현"],
+        ["용법·지배격", "iron. (반어적)", "ironic", [["Wikt", "ironic"]], "ironic (반어·풍자적): 표면의 뜻과 반대로 비꼬거나 반어적으로 쓰이는 용법"],
+        ["용법·지배격", "slang (속어·은어)", "slang", [["Wikt", "slang"]], "slang (구어·속어): 격식체 문헌이 아닌 일상 구어·희극의 비격식 표현"],
+        ["용법·지배격", "famil. (친근·구어체)", "familiar", [["Wikt", "familiar"]], "familiar (친근·일상어): 가까운 사이에서 격식 없이 쓰이는 구어적 표현"],
+        ["용법·지배격", "endear. (애칭)", "endearing", [["Wikt", "endearing"]], "endearing (애칭·다정함): 친애·귀여움의 감정을 담아 부르거나 가리키는 표현"],
+        ["용법·지배격", "offens. (모욕적)", "offensive", [["Wikt", "offensive"]], "offensive (모욕·공격적): 상대에게 불쾌감이나 모욕을 주는 강한 비난 표현"],
+        ["용법·지배격", "child. (유아어)", "childish", [["Wikt", "childish"]], "childish (유아어·동요어): 어린아이가 쓰거나 아이를 달랠 때 쓰는 표현"],
+        ["용법·지배격", "bad sense (부정적 의미)", "in-bad-sense", [["Wikt", "in bad sense, in a bad sense, in negative sense, in a negative sense"]], "in a bad sense (부정적 의미): 원래 중립적이던 말이 나쁘거나 비난하는 뜻으로 기울어 쓰이는 용법"],
+        ["용법·지배격", "good sense (긍정적 의미)", "in-good-sense", [["Wikt", "in good sense, in a good sense"]], "in a good sense (긍정적 의미): 호의적·칭찬하는 뜻으로 쓰이는 용법"],
+        ["용법·지배격", "hostile sense (적대적 의미)", "in-hostile-sense", [["Wikt", "in hostile sense, in a hostile sense"]], "in a hostile sense (적대적 의미): 전투·공격·대립의 맥락에서 적을 향해 쓰이는 용법"],
+        ["용법·지배격", "neutral sense (중립적 의미)", "in-neutral-sense", [["Wikt", "in neutral sense, in a neutral sense"]], "in a neutral sense (중립적 의미): 선악이나 호오의 가치 판단 없이 가치중립적으로 쓰이는 용법"],
+        ["용법·지배격", "also (또한)", "also", [["Wikt", "also"]], "also (확장·병행 용법): 기본 의미 외에 부가적으로도 이 의미로 쓰임을 표시"],
+        ["용법·지배격", "mainly (주로)", "mainly", [["Wikt", "mainly"]], "mainly (주로): 여러 맥락 가운데 주된 용례로 쓰임을 표시"],
+        ["용법·지배격", "specif. (구체적으로)", "specifically", [["Wikt", "specifically, specific"]], "specifically (구체·협의로): 넓은 뜻에서 좁혀 특정 대상·행위를 가리킬 때 표시"],
+        ["용법·지배격", "possib. (추정)", "possibly", [["Wikt", "possibly"]], "possibly (추정·가능성): 문헌 증거가 희소하여 학계에서 추정으로 제시하는 의미·용법"],
+        ["용법·지배격", "ext. (확장 의미)", "extended", [["Wikt", "extended"]], "extended sense (확장 의미): 본래 뜻에서 유추·연상으로 넓어진 파생 의미"],
+        ["음운·기식·운율", "no movable-nu (유동 ν 없음)", "without-movable-nu", [["Wikt", "without movable nu"]], "without movable nu (유동 ν 생략형): 어말 유동 -ν 없이 자음 앞 등에서 쓰이는 형태"],
+        ["음운·기식·운율", "prevoc. (모음 앞)", "before-vowel", [["Wikt", "before-vowel, used before a vowel to ease pronunciation, before a word beginning in a vowel"]], "before a vowel (모음 앞 형태): 뒤따르는 단어가 모음으로 시작할 때 쓰이는 어형(예: οὐκ, ἐξ)"],
+        ["음운·기식·운율", "precons. (자음 앞)", "before-consonant", [["Wikt", "before consonants, before a consonant"]], "before a consonant (자음 앞 형태): 뒤따르는 단어가 자음으로 시작할 때 쓰이는 어형(예: οὐ, ἐκ)"],
+        ["음운·기식·운율", "prelab. (양순음 앞)", "before-labial", [["Wikt", "before a labial"]], "before a labial (양순음 앞): π, β, φ, ψ 앞에서 자음 동화된 형태"],
+        ["음운·기식·운율", "before rough br. (강기식 앞)", "before-rough-breathing", [["Wikt", "before rough breathing, before a rough breathing, before the rough breathing, before /h/, used before /h/, before vovels with rough breathing"]], "before rough breathing (강기식 앞): 강기식(h)이 붙은 모음 앞에서 유기음화된 형태(예: οὐχ, καθʼ)"],
+        ["음운·기식·운율", "before smooth br. (약기식 앞)", "before-smooth-breathing", [["Wikt", "before smooth breathing, before a smooth breathing, before the smooth breathing"]], "before smooth breathing (약기식 앞): 약기식이 붙은 모음 앞에서 쓰이는 형태(예: οὐκ, κατʼ)"],
+        ["음운·기식·운율", "rough br. (강기식)", "with-rough-breathing", [["Wikt", "with rough breathing"]], "with rough breathing (강기식 표기): 어두에 강기식(῾, /h/)이 붙는 철자 변이"],
+        ["음운·기식·운율", "smooth br. (약기식)", "with-smooth-breathing", [["Wikt", "with smooth breathing"]], "with smooth breathing (약기식 표기): 어두에 약기식(᾿)이 붙는 철자 변이"],
+        ["음운·기식·운율", "stressed (강세형)", "stressed", [["Wikt", "stressed"]], "stressed / orthotonic (강세형): 전접어와 구별되어 고유 악센트를 유지해 강조하는 형태(예: ἐμοῦ, σοῦ)"],
+        ["음운·기식·운율", "unstressed (비강세형)", "unstressed", [["Wikt", "unstressed"]], "unstressed / enclitic (비강세형): 고유 악센트 없이 앞 단어에 기대어 쓰이는 형태(예: μου, σου)"],
+        ["음운·기식·운율", "emph. (강조형)", "emphatic", [["Wikt", "emphatic"]], "emphatic (강조형): 대조나 강조의 뉘앙스를 띠는 형태"],
+        ["음운·기식·운율", "upper. (대문자)", "uppercase", [["Wikt", "uppercase, capitalized"]], "uppercase (대문자 표기): 그리스어 대문자 자형"],
+        ["음운·기식·운율", "lower. (소문자)", "lowercase", [["Wikt", "lowercase"]], "lowercase (소문자 표기): 그리스어 소문자 자형"],
+        ["음운·기식·운율", "metr. (운율상 변형)", "metri-causa", [["Wikt", "as necessary for meter, for the sake of meter, for metrical purposes, for meter"]], "metri causa (운율상 변형): 서사시·운문에서 음보(박자)를 맞추기 위해 장단이나 철자가 변형된 어형"],
+        ["음운·기식·운율", "psilotic (강기식 없음)", "without-rough-breathing", [["Wikt", "without rough breathing"]], "without rough breathing / psilosis (무기음화): 이오니아·아이올리스 방언 등에서 어두 강기식이 탈락한 형태"],
+        ["방언·시대", "Att. (아티카)", "Attic", [["Wikt", "attic, in attic, in attic and koine*, in athens, in attic and prose*, in attic prose*"]], "Attic (아티카 방언): 고전기 아테네 중심의 표준 산문·비극·희극 방언"],
+        ["방언·시대", "Ep. (서사시)", "Epic", [["Wikt", "epic, in epic, in epic and ionic*"]], "Epic (서사시어): 호메로스·헤시오도스 등 6보격 서사시에 쓰이는 전통 시어 방언"],
+        ["방언·시대", "Hom. (호메로스)", "Homeric", [["Wikt", "homeric, in homer, in the odyssey"]], "Homeric (호메로스 방언): 『일리아스』와 『오디세이아』에 나타나는 고졸기 서사시 어형"],
+        ["방언·시대", "Ion. (이오니아)", "Ionic", [["Wikt", "ionic, in ionic, in epic and ionic*"]], "Ionic (이오니아 방언): 소아시아 이오니아 지방 및 헤로도토스·히포크라테스 문헌의 방언"],
+        ["방언·시대", "Dor. (도리스)", "Doric", [["Wikt", "doric"]], "Doric (도리스 방언): 펠로폰네소스·크레타·시칠리아 및 비극 합창가 등에 쓰인 방언"],
+        ["방언·시대", "Aeol. (아이올리스)", "Aeolic", [["Wikt", "aeolic"]], "Aeolic (아이올리스 방언): 레스보스·보이오티아·테살리아 및 사포·알카이오스 서정시의 방언"],
+        ["방언·시대", "Koine (코이네)", "Koine", [["Wikt", "koine, in koine, in attic and koine*"]], "Koine (코이네 그리스어): 헬레니즘·로마 제국 시기의 범그리스 공통어"],
+        ["방언·시대", "poet. (시어)", "Poetic", [["Wikt", "poetic, in poetry"]], "poetic (시어): 산문보다 운문·시가에서 주로 쓰이는 문학적 어형"],
+        ["방언·시대", "Byz. (비잔틴)", "Byzantine", [["Wikt", "byzantine, in the byzantine empire"]], "Byzantine (비잔틴 그리스어): 중세 동로마(비잔틴) 시대에 사용된 그리스어 어형"],
+        ["방언·시대", "Lacon. (라코니아)", "Laconian", [["Wikt", "laconian, in laconia, in sparta"]], "Laconian (라코니아 방언): 스파르타를 비롯한 라코니아 지역의 도리스 방언 하위군"],
+        ["방언·시대", "Boeot. (보이오티아)", "Boeotian", [["Wikt", "boeotian, in boeotia"]], "Boeotian (보이오티아 방언): 테베 등 보이오티아 지역의 아이올리스·서북 방언 특징이 섞인 방언"],
+        ["방언·시대", "Arc.-Cypr. (아르카디아·키프로스)", "Arcadocypriot", [["Wikt", "arcadocypriot, in arcadia"]], "Arcadocypriot (아르카디아·키프로스 방언): 미케네 그리스어와 직결되는 보수적 방언군"],
+        ["방언·시대", "Cret. (크레타)", "Cretan", [["Wikt", "cretan, in crete"]], "Cretan (크레타 방언): 크레타 섬의 비문·문헌에 나타나는 도리스 계열 방언"],
+        ["방언·시대", "Thess. (테살리아)", "Thessalian", [["Wikt", "thessalian, in thessaly"]], "Thessalian (테살리아 방언): 테살리아 지역의 아이올리스 계열 방언"],
+        ["방언·시대", "Lesb. (레스보스)", "Lesbian", [["Wikt", "lesbian"]], "Lesbian (레스보스 방언): 레스보스 섬의 서정시에 쓰인 대표적 아이올리스 방언"],
+        ["방언·시대", "Pamph. (팜필리아)", "Pamphylian", [["Wikt", "pamphylian"]], "Pamphylian (팜필리아 방언): 소아시아 남부 팜필리아 지방의 고대 그리스어 방언"],
+        ["방언·시대", "Delph. (델포이)", "Delphic", [["Wikt", "delphic"]], "Delphic (델포이 방언): 델포이 신탁·비문에 나타나는 서북 그리스어 계열 방언"],
+        ["방언·시대", "Phoc. (포키스)", "Phocian", [["Wikt", "phocian"]], "Phocian (포키스 방언): 중부 그리스 포키스 지방의 서북 그리스어 방언"],
+        ["방언·시대", "Locr. (로크리스)", "Locrian", [["Wikt", "locrian"]], "Locrian (로크리스 방언): 로크리스 지방 비문에 나타나는 서북 그리스어 방언"],
+        ["방언·시대", "El. (엘리스)", "Elean", [["Wikt", "elean, in elis"]], "Elean (엘리스 방언): 올림피아 비문 등에 나타나는 펠로폰네소스 서북 방언"],
+        ["방언·시대", "Meg. (메가라)", "Megarian", [["Wikt", "megarian"]], "Megarian (메가라 방언): 메가라 및 그 식민 도시(비잔티온 등)의 도리스 방언"],
+        ["방언·시대", "Cor. (코린토스)", "Corinthian", [["Wikt", "corinthian"]], "Corinthian (코린토스 방언): 코린토스 및 시라쿠사 등 식민지의 도리스 방언"],
+        ["방언·시대", "Arg. (아르고스)", "Argive", [["Wikt", "argive"]], "Argive (아르고스 방언): 아르고스 및 아르골리스 지방의 도리스 방언"],
+        ["방언·시대", "Rhod. (로도스)", "Rhodian", [["Wikt", "rhodian"]], "Rhodian (로도스 방언): 로도스 섬의 비문·문헌에 나타나는 도리스 방언"],
+        ["방언·시대", "Old Att. (고대 아티카)", "Old-Attic", [["Wikt", "old-attic"]], "Old Attic (고대 아티카 방언): 기원전 5세기 비문·비극 등에 나타나는 초기 아티카 방언(예: -σσ-, ξύν)"],
+        ["방언·시대", "Mediev. (중세)", "Medieval", [["Wikt", "medieval, mediaeval"]], "Medieval / Byzantine Greek (중세 그리스어): 비잔틴 시대에 문증되는 어형 또는 의미"],
+        ["방언·시대", "Cypr. (키프로스)", "Cypriot", [["Wikt", "cypriot, in cyprus"]], "Cypriot (키프로스 방언): 키프로스 섬에서 쓰인 아르카디아·키프로스 계열 방언"],
+        ["방언·시대", "post-Class. (후기고전)", "post-Classical", [["Wikt", "post-classical"]], "post-Classical (후기고전): 고전기 이후 헬레니즘·로마 시대에 나타나는 용법"],
+        ["방언·시대", "Epir. (에페이로스)", "Epirote", [["Wikt", "epirote"]], "Epirote (에페이로스 방언): 그리스 서북부 에페이로스 지방의 방언"],
+        ["방언·시대", "post-Hom. (호메로스 이후)", "post-Homeric", [["Wikt", "after homer, post-homeric"]], "post-Homeric (호메로스 이후): 호메로스 서사시에는 나타나지 않고 그 이후 시대에 쓰인 어형·의미"],
+        ["방언·시대", "Maced. (마케도니아)", "Macedonian", [["Wikt", "macedonian, in macedonia"]], "Macedonian (고대 마케도니아 방언): 마케도니아 지역의 고대 그리스어 방언 어휘"],
+        ["방언·시대", "Mycen. (미케네)", "Mycenaean", [["Wikt", "mycenaean"]], "Mycenaean (미케네 그리스어): 선형문자 B 점토판에 기록된 가장 이른 시기의 고대 그리스어"],
+        ["방언·시대", "Chor. Dor. (합창 도리스)", "Choral-Doric", [["Wikt", "choral-doric"]], "Choral Doric (합창 서정시 도리스 방언): 핀다로스·아티카 비극 합창가 등에 쓰인 문학적 도리스 방언"],
+        ["방언·시대", "trag. (비극어)", "in-tragic-dialect", [["Wikt", "in tragic dialect, in tragic, in tragedy"]], "tragic dialect (비극어): 아이스킬로스·소포클레스·에우리피데스 등 아티카 비극 특유의 격조 높은 문어 표현"],
+        ["방언·시대", "Early (초기)", "Early", [["Wikt", "early, in earlier writers, in early writers"]], "Early Greek (초기 고대 그리스어): 고전기 이전 서사시·고졸기 문헌에 나타나는 어형·용법"],
+        ["방언·시대", "Class. (고전기)", "Classical", [["Wikt", "classical"]], "Classical Greek (고전기 그리스어): 기원전 5~4세기 아테네 중심의 고전기 문헌 용법"],
+        ["방언·시대", "Late (후기)", "Late", [["Wikt", "late, in later writers, in later greek, in the later language"]], "Late Greek (후기 그리스어): 고전기 이후 로마 제정기·고대 말기 문헌에 나타나는 어형·용법"],
+        ["방언·시대", "Rom. (로마기)", "Roman", [["Wikt", "in rome, ancient-rome, roman"]], "Roman era / Ancient Rome (로마 시대): 로마 제도·관직·문화와 연관되거나 로마 지배기에 쓰인 어휘"],
+        ["방언·시대", "Egypt. (이집트)", "Egyptian", [["Wikt", "in egypt, in egyptian, egyptian"]], "Egyptian (이집트 지역·차용): 이집트 파피루스·프톨레마이오스 왕조 문맥 또는 이집트어 차용 어휘"],
+        ["방언·시대", "Jud. (유대교)", "Judaism", [["Wikt", "judaism"]], "Judaism (유대교 문헌): 70인역·필론·요세푸스 등 헬레니즘 유대교 문헌 특유의 종교·제도 용어"],
+        ["방언·시대", "Old Pers. (고대 페르시아)", "Old-Persian", [["Wikt", "old-persian"]], "Old Persian (고대 페르시아): 페르시아 제국의 관직·제도·차용어 문맥에서 쓰이는 어휘"],
+        ["방언·시대", "NT (신약성경)", "New-Testament", [["Wikt", "in the new testament, in new testament of the bible"]], "New Testament (신약성경 코이네): 신약성경 본문 특유의 신학적·관용적 의미"],
+        ["방언·시대", "LXX (70인역)", "Septuagint", [["Wikt", "in the septuagint"]], "Septuagint (70인역 구약성경): 히브리어 구약성경을 번역한 알렉산드리아 70인역 특유의 용법"],
+        ["방언·시대", "inscr. (비문)", "in-inscriptions", [["Wikt", "in inscriptions"]], "in inscriptions (비문 용법): 문학 사본이 아니라 석비·청동판 등 금석문 비문에 문증되는 어형·용법"],
+        ["방언·시대", "pap. (파피루스)", "in-papyri", [["Wikt", "in papyrous, in papyri"]], "in papyri (파피루스 문서): 이집트 등지에서 출토된 파피루스 문서·서간에 문증되는 어형·용법"],
+        ["명사·형용사 어미", "os-e-on. (ος-η-ον)", "os_e_on, os_h_on", [["Wikt", "os-h-on, os-e-on"], ["Morpheus", "os_h_on, os-h-on, os_e_on, os-e-on"]], "ος-η-ον declension (제1·2곡용 3어미 형용사): 남성 -ος, 여성 -η, 중성 -ον으로 변화하는 형용사 유형(예: καλός, καλή, καλόν)"],
+        ["명사·형용사 어미", "os-a-on. (ος-α-ον)", "os_a_on", [["Wikt", "os-a-on"], ["Morpheus", "os_a_on, os-a-on"]], "ος-α-ον declension (제1·2곡용 3어미 형용사): 어간 말 ε, ι, ρ 뒤에서 여성 단수가 -α로 끝나는 형용사 유형(예: δίκαιος, δικαία, δίκαιον)"],
+        ["명사·형용사 어미", "os-on. (ος-ον)", "os_on", [["Wikt", "os-on"], ["Morpheus", "os_on, os-on"]], "ος-ον declension (제2곡용 2어미 형용사): 남성·여성이 -ος로 동일하고 중성만 -ον으로 변화하는 형용사 유형(예: ἀθάνατος, ἄδικος)"],
+        ["명사·형용사 어미", "es-es. (ης-ες)", "hs_es", [["Wikt", "hs-es"], ["Morpheus", "hs_es, hs-es"]], "ης-ες declension (제3곡용 2어미 형용사): 남성·여성이 -ης, 중성이 -ες로 변화하는 -εσ- 어간 형용사 유형(예: ἀληθής, ἀληθές)"],
+        ["명사·형용사 어미", "ys-eia-y. (υς-εια-υ)", "us_eia_u", [["Wikt", "us-eia-u"], ["Morpheus", "us_eia_u, us-eia-u"]], "υς-εια-υ declension (제1·3곡용 3어미 형용사): 남성 -υς, 여성 -εια, 중성 -υ로 변화하는 형용사 유형(예: ἡδύς, ἡδεῖα, ἡδύ)"],
+        ["명사·형용사 어미", "ys-y. (υς-υ)", "us_u", [["Wikt", "us-u"], ["Morpheus", "us_u, us-u"]], "υς-υ declension (제3곡용 2어미 형용사): 남성·여성이 -υς, 중성이 -υ로 변화하는 형용사 유형(예: ἄδακρυς, ἄδακρυ)"],
+        ["명사·형용사 어미", "on-on. (ων-ον)", "wn_on", [["Wikt", "wn-on"], ["Morpheus", "wn_on, wn-on"]], "ων-ον declension (제3곡용 2어미 형용사): 남성·여성이 -ων, 중성이 -ον으로 변화하는 -ον- 어간 형용사 유형(예: σώφρων, σῶφρον)"],
+        ["명사·형용사 어미", "as-aina-an. (ας-αινα-αν)", "as_aina_an", [["Wikt", "as-aina-an"], ["Morpheus", "as_aina_an, as-aina-an"]], "ας-αινα-αν declension (제1·3곡용 3어미 형용사): 남성 -ας, 여성 -αινα, 중성 -αν으로 변화하는 형용사 유형(예: μέλας, μέλαινα, μέλαν)"],
+        ["명사·형용사 어미", "eis-essa-en. (εις-εσσα-εν)", "eis_essa_en", [["Wikt", "eis-essa-en"], ["Morpheus", "eis_essa_en, eis-essa-en"]], "εις-εσσα-εν declension (제1·3곡용 3어미 형용사): 남성 -εις, 여성 -εσσα, 중성 -εν으로 변화하는 형용사 유형(예: χαρίεις, χαρίεσσα, χαρίεν)"],
+        ["명사·형용사 어미", "os-ou. (ος-ου)", "os_ou", [["Wikt", "os-ou"], ["Morpheus", "os_ou, os-ou"]], "ος-ου declension (제2곡용 명사): 주격 -ος, 속격 -ου로 변화하는 남성(또는 여성) 제2곡용 명사(예: λόγος, λόγου)"],
+        ["명사·형용사 어미", "e-es. (η-ης)", "h_hs", [["Wikt", "h-hs"], ["Morpheus", "h_hs, h-hs"]], "η-ης declension (제1곡용 여성 명사): 주격 -η, 속격 -ης로 변화하는 제1곡용 여성 명사(예: τιμή, τιμῆς)"],
+        ["명사·형용사 어미", "a-es. (α-ης)", "a_hs", [["Wikt", "a-hs"], ["Morpheus", "a_hs, a-hs"]], "α-ης declension (제1곡용 단모음 α 명사): 주격 -α, 속격 -ης로 변화하는 제1곡용 여성 명사(예: θάλαττα, θαλάττης)"],
+        ["명사·형용사 어미", "a-as. (α-ας)", "a_as", [["Wikt", "a-as"], ["Morpheus", "a_as, a-as"]], "α-ας declension (제1곡용 장모음 α 명사): 어간 말 ε, ι, ρ 뒤에서 주격 -α, 속격 -ας로 변화하는 명사(예: χώρα, χώρας)"],
+        ["명사·형용사 어미", "es-ou. (ης-ου)", "hs_ou", [["Wikt", "hs-ou"], ["Morpheus", "hs_ou, hs-ou"]], "ης-ου declension (제1곡용 남성 명사): 주격 -ης, 속격 -ου로 변화하는 제1곡용 남성 명사(예: πολίτης, πολίτου)"],
+        ["명사·형용사 어미", "as-ou. (ας-ου)", "as_ou", [["Wikt", "as-ou"], ["Morpheus", "as_ou, as-ou"]], "ας-ου declension (제1곡용 남성 명사): 주격 -ας, 속격 -ου로 변화하는 제1곡용 남성 명사(예: νεανίας, νεανίου)"],
+        ["명사·형용사 어미", "on-ou. (ον-ου)", "on_ou", [["Wikt", "on-ou"], ["Morpheus", "on_ou, on-ou"]], "ον-ου declension (제2곡용 중성 명사): 주격·대격 -ον, 속격 -ου로 변화하는 제2곡용 중성 명사(예: δῶρον, δώρου)"],
+        ["명사·형용사 어미", "is-eos. (ις-εως)", "is_ews", [["Wikt", "is-ews"], ["Morpheus", "is_ews, is-ews"]], "ις-εως declension (제3곡용 ι-어간 명사): 주격 -ις, 속격 -εως로 변화하는 제3곡용 명사(예: πόλις, πόλεως)"],
+        ["명사·형용사 어미", "is-idos. (ις-ιδος)", "is_idos", [["Wikt", "is-idos"], ["Morpheus", "is_idos, is-idos"]], "is-idos declension (제3곡용 치음 어간 명사): 주격 -ις, 속격 -ιδος로 변화하는 제3곡용 명사(예: ἐλπίς, ἐλπίδος)"],
+        ["명사·형용사 어미", "ys-eos. (υς-εως)", "us_eos", [["Wikt", "us-eos"], ["Morpheus", "us_eos, us-eos"]], "υς-εως declension (제3곡용 υ-어간 명사): 주격 -υς, 속격 -εως로 변화하는 제3곡용 명사(예: πῆχυς, πήχεως)"],
+        ["명사·형용사 어미", "ys-yos. (υς-υος)", "us_uos", [["Wikt", "us-uos"], ["Morpheus", "us_uos, us-uos"]], "υς-υος declension (제3곡용 υ-어간 명사): 주격 -υς, 속격 -υος로 변화하는 제3곡용 명사(예: ἰχθύς, ἰχθύος)"],
+        ["명사·형용사 어미", "eus-eos. (ευς-εως)", "eus_ews", [["Wikt", "eus-ews"], ["Morpheus", "eus_ews, eus-ews"]], "ευς-εως declension (제3곡용 이중모음 어간 명사): 주격 -εύς, 속격 -έως로 변화하는 명사(예: βασιλεύς, βασιλέως)"],
+        ["명사·형용사 어미", "ma-matos. (μα-ματος)", "ma_matos", [["Wikt", "ma-matos"], ["Morpheus", "ma_matos, ma-matos"]], "μα-ματος declension (제3곡용 중성 명사): 주격 -μα, 속격 -ματος로 변화하는 제3곡용 중성 명사(예: πρᾶγμα, πράγματος)"],
+        ["명사·형용사 어미", "r-ros. (ρ-ρος)", "r_ros", [["Wikt", "r-ros"], ["Morpheus", "r_ros, r-ros"]], "ρ-ρος declension (제3곡용 유음 ρ 어간): 주격 -ρ, 속격 -ρος로 변화하는 제3곡용 명사(예: ῥήτωρ, ῥήτορος)"],
+        ["명사·형용사 어미", "n-nos. (ν-νος)", "n_nos", [["Wikt", "n-nos"], ["Morpheus", "n_nos, n-nos"]], "ν-νος declension (제3곡용 비음 ν 어간): 주격 -ν, 속격 -νος로 변화하는 제3곡용 명사(예: ἀγών, ἀγῶνος)"],
+        ["명사·형용사 어미", "s-tos. (ς-τος)", "s_tos", [["Wikt", "s-tos"], ["Morpheus", "s_tos, s-tos"]], "ς-τος declension (제3곡용 치음 τ 어간): 주격 -ς, 속격 -τος로 변화하는 제3곡용 명사(예: χάρις, χάριτος)"],
+        ["동사 활용 유형", "-o (비축약 ω동사)", "w_contract", [["Morpheus", "w_contract"]], "thematic -ω conjugation (비축약 ω동사): 어간 모음이 축약되지 않고 -ω로 끝나는 표준 주제모음 동사(예: λύω)"],
+        ["동사 활용 유형", "-ao (α축약 동사)", "a_contract", [["Morpheus", "a_contract, aw_pr"]], "α-contract verb (α축약 동사): 어간 말 -α-가 어미 모음과 축약되는 동사(예: τιμάω → τιμῶ)"],
+        ["동사 활용 유형", "-eo (ε축약 동사)", "e_contract", [["Morpheus", "e_contract, ew_pr"]], "ε-contract verb (ε축약 동사): 어간 말 -ε-가 어미 모음과 축약되는 동사(예: ποιέω → ποιῶ)"],
+        ["동사 활용 유형", "-oo (ο축약 동사)", "o_contract", [["Morpheus", "o_contract, ow_pr"]], "ο-contract verb (ο축약 동사): 어간 말 -ο-가 어미 모음과 축약되는 동사(예: δηλόω → δηλῶ)"],
+        ["동사 활용 유형", "-mi (무어간 μι동사)", "mi_verb", [["Morpheus", "mi_verb, numi_verb"]], "athematic -μι conjugation (무어간 μι동사): 주제모음 없이 어간에 직접 인칭어미가 붙는 동사(예: δίδωμι, τίθημι, ἵστημι)"],
+        ["동사 활용 유형", "root aor. (어근 부정과거)", "root_aorist", [["Morpheus", "ath_h_aor, ath_w_aor, ath_u_aor, root_aor"]], "root / athematic aorist (어근 부정과거): 주제모음이나 -σα- 없이 동사 어근에 직접 어미가 붙는 부정과거(예: ἔβην, ἔγνων)"],
+        ["동사 활용 유형", "1st aor. (제1부정과거)", "first_aorist", [["Morpheus", "aor1"]], "first / sigmatic aorist (제1부정과거): 어간에 -σα- 표지가 결합해 형성되는 약변화 부정과거(예: ἔλυσα)"],
+        ["동사 활용 유형", "2nd aor. (제2부정과거)", "second_aorist", [["Wikt", "in second aorist, in the second aorist, of 2nd aorist"], ["Morpheus", "aor2"]], "second / thematic aorist (제2부정과거): 변모음(ablaut)을 겪은 어근 어간에 주제모음 어미가 붙는 강변화 부정과거(예: ἔλιπον)"],
+        ["동사 활용 유형", "1st pf. (제1완료)", "first_perfect", [["Morpheus", "perf1"]], "first perfect (제1완료): 중복 접두와 -κα- 표지로 형성되는 표준 완료 시제(예: λέλυκα)"],
+        ["동사 활용 유형", "2nd pf. (제2완료)", "second_perfect", [["Morpheus", "perf2"]], "second perfect (제2완료): -κα- 없이 어근 모음 교체로 형성되는 강변화 완료 시제(예: οἶδα, γέγονα)"],
+        ["동사 활용 유형", "liq. fut. (유음 미래)", "liquid_future", [["Morpheus", "fut_liquid"]], "liquid future (유음 미래): 어간이 λ, μ, ν, ρ로 끝나 -σ- 대신 -έω처럼 축약 변화하는 미래 시제(예: ἀγγελῶ)"],
+        ["동사 활용 유형", "Att. fut. (아티카 미래)", "attic_future", [["Morpheus", "fut_attic"]], "Attic future (아티카 미래): 어간 말 -σ-가 탈락하고 축약 어미로 변화하는 아티카 방언 미래(예: καλῶ, τελῶ)"],
+        ["동사 활용 유형", "Dor. fut. (도리스 미래)", "doric_future", [["Morpheus", "fut_doric"]], "Doric future (도리스 미래): -σε- + 축약 어미(-σῶ, -σοῦμαι)로 변화하는 미래 시제(예: φευξοῦμαι)"],
+        ["동사 활용 유형", "reg. (규칙 변화)", "regular_conjugation", [["Morpheus", "reg_conj"]], "regular inflection (규칙 변화): 표준 곡용·활용 패러다임을 따르는 규칙 어형"],
+        ["동사 활용 유형", "redupl. (중복 접두)", "reduplicated", [["Wikt", "redupl, reduplication"], ["Morpheus", "redupl, reduplication"]], "reduplicated (중복 접두형): 완료 시제나 일부 현재 어간에서 어두 자음이 중복된 형태(예: λέλυκα, δίδωμι)"],
+        ["동사 활용 유형", "augm. (과거 접두 ε-)", "augmented", [["Wikt", "augmented"], ["Morpheus", "augmented"]], "augmented (과거 접두형): 직설법 과거 시제(미완료·부정과거·과거완료)에 음절/시간 접두모음이 붙은 형태"],
+        ["동사 활용 유형", "unaugm. (과거 접두 생략)", "unaugmented", [["Wikt", "unaugmented"], ["Morpheus", "unaugmented"]], "unaugmented (과거 접두 생략형): 호메로스 서사시·운문 등에서 과거 시제의 접두모음(augment)이 생략된 형태"]
+      ];
+
+      const TAG_NOISE_ROWS = [
+        ["ancient-greek", "고대 그리스어 전용 사전에서 중복되는 언어명 표지"],
+        ["canonical", "표제어 기본 표기 중복 행 식별자"],
+        ["class", "Wiktionary 표 내부 분류용 태그"],
+        ["empty-gloss", "Wiktionary 빈 뜻풀이 내부 표지"],
+        ["error-unknown-tag", "Kaikki 파서 미인식 태그 오류 표지"],
+        ["error-unrecognized-form", "Kaikki 파서 미인식 어형 오류 표지"],
+        ["greek", "고대 그리스어 전용 사전에서 중복되는 언어명 표지"],
+        ["in dictionaries?", "Wiktionary 편집자의 미확정 질문형 주석 노이즈"],
+        ["inflection-template", "Wiktionary 굴절표 템플릿 식별자"],
+        ["no-gloss", "Wiktionary 뜻풀이 누락 표시 내부 태그"],
+        ["no-table-tags", "Wiktionary 변화표 누락 표시 내부 태그"],
+        ["pofs", "Morpheus XML 품사 필드 (entries.pos로 분리 저장)"],
+        ["romanization", "라틴 문자 전사 행 식별용 (별도 CMOS 변환 사용)"],
+        ["table-tags", "Wiktionary 변화표 메타 구분용 내부 태그"],
+        ["term", "Morpheus XML 내부 어형 메타 노드"]
+      ];
+
+      function escHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      const SRC_PILL_CLASS = {
+        Wikt: "voice-src-pill--wikt",
+        LSJ: "voice-src-pill--lsj",
+        Diorisis: "voice-src-pill--dio",
+        Morpheus: "voice-src-pill--morph"
+      };
+
+      (function initTagUnificationTables() {
+        const tagBox = document.getElementById("tagMapBox");
+        const tagFilter = document.getElementById("tagMapFilter");
+        const tagCatSel = document.getElementById("tagCatSelect");
+        const tagCountEl = document.getElementById("tagMapCount");
+
+        if (tagBox) {
+          const frag = document.createDocumentFragment();
+          for (const [cat, uiLabel, canon, srcs, desc] of TAG_UNIFICATION_ROWS) {
+            const el = document.createElement("div");
+            el.className = "tag-map-item";
+            el.dataset.cat = cat;
+            const srcSearchTxt = srcs.map(([s, raw]) => `${s} ${raw}`).join(" ");
+            el.dataset.search = `${cat} ${uiLabel} ${canon} ${srcSearchTxt} ${desc}`.toLowerCase();
+
+            const srcChips = srcs
+              .map(([sName, rawVal]) => {
+                const cls = SRC_PILL_CLASS[sName] || "voice-src-pill--wikt";
+                return `<span class="tag-src-chip"><span class="voice-src-pill ${cls}">${escHtml(sName)}</span><code>${escHtml(rawVal)}</code></span>`;
+              })
+              .join("");
+
+            el.innerHTML =
+              `<div class="tag-map-top">` +
+                `<span class="tag-cat-pill">${escHtml(cat)}</span>` +
+                `<span class="tag-ui-label">${escHtml(uiLabel)}</span>` +
+                `<span class="tag-canon-code">${escHtml(canon)}</span>` +
+              `</div>` +
+              `<div class="tag-map-sources">${srcChips}</div>` +
+              (desc ? `<div class="tag-map-desc">${escHtml(desc)}</div>` : "");
+            frag.appendChild(el);
+          }
+          tagBox.appendChild(frag);
+
+          function applyTagFilter() {
+            const q = (tagFilter?.value || "").trim().toLowerCase();
+            const catVal = tagCatSel?.value || "";
+            const items = tagBox.querySelectorAll(".tag-map-item");
+            let visible = 0;
+            items.forEach((item) => {
+              const catOk = !catVal || item.dataset.cat === catVal;
+              const qOk = !q || item.dataset.search.includes(q);
+              const show = catOk && qOk;
+              item.classList.toggle("is-hidden", !show);
+              if (show) visible++;
+            });
+            if (tagCountEl) {
+              tagCountEl.textContent = (q || catVal)
+                ? `${visible} / ${items.length}개 표시`
+                : `${items.length}개 항목`;
+            }
+          }
+
+          if (tagFilter) {
+            tagFilter.addEventListener("input", applyTagFilter);
+            tagFilter.addEventListener("keydown", (e) => {
+              if (e.key === "Escape") {
+                tagFilter.value = "";
+                applyTagFilter();
+              }
+            });
+          }
+          if (tagCatSel) {
+            tagCatSel.addEventListener("change", applyTagFilter);
+          }
+        }
+
+        const noiseBox = document.getElementById("tagNoiseBox");
+        if (noiseBox) {
+          const frag = document.createDocumentFragment();
+          for (const [tag, reason] of TAG_NOISE_ROWS) {
+            const row = document.createElement("div");
+            row.className = "tag-noise-item";
+            row.innerHTML =
+              `<span class="tag-noise-code">${escHtml(tag)}</span>` +
+              `<span class="tag-noise-reason">${escHtml(reason)}</span>`;
+            frag.appendChild(row);
+          }
+          noiseBox.appendChild(frag);
+        }
+      })();
+    })();
+  </script>
+    <!-- GoatCounter 트래킹 스크립트 -->
+    <script data-goatcounter="https://classicaholic.synology.me/count"
+            async src="//classicaholic.synology.me/count.js"></script>
+</body>
+</html>
